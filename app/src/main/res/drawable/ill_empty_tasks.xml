@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Illustration « aucune tâche » : un presse-papiers avec des cases cochées et une étoile. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="160dp"
+    android:viewportWidth="200" android:viewportHeight="160">
+    <path android:fillColor="#1A5B4BDB" android:pathData="M100,80m-72,0a72,72 0,1 1,144 0a72,72 0,1 1,-144 0" />
+    <path android:fillColor="#5B4BDB" android:pathData="M66,26h68a8,8 0,0 1,8 8v102a8,8 0,0 1,-8 8h-68a8,8 0,0 1,-8 -8v-102a8,8 0,0 1,8 -8z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M70,36h60a4,4 0,0 1,4 4v92a4,4 0,0 1,-4 4h-60a4,4 0,0 1,-4 -4v-92a4,4 0,0 1,4 -4z" />
+    <path android:fillColor="#FF8A4C" android:pathData="M86,18h28a4,4 0,0 1,4 4v10h-36v-10a4,4 0,0 1,4 -4z" />
+    <path android:fillColor="#13A89E" android:pathData="M76,52h12v12h-12z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.5" android:fillColor="#00000000" android:strokeLineCap="round" android:pathData="M78.5,58l3,3l5,-6" />
+    <path android:fillColor="#D9D4F7" android:pathData="M94,55h30v6h-30z" />
+    <path android:fillColor="#13A89E" android:pathData="M76,76h12v12h-12z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.5" android:fillColor="#00000000" android:strokeLineCap="round" android:pathData="M78.5,82l3,3l5,-6" />
+    <path android:fillColor="#D9D4F7" android:pathData="M94,79h24v6h-24z" />
+    <path android:strokeColor="#B9B2F0" android:strokeWidth="2" android:fillColor="#00000000" android:pathData="M77,101h10v10h-10z" />
+    <path android:fillColor="#D9D4F7" android:pathData="M94,103h28v6h-28z" />
+    <path android:fillColor="#FFC94D" android:pathData="M160,30l4,9l10,1l-7.5,6.5l2.3,9.8l-8.8,-5.3l-8.8,5.3l2.3,-9.8l-7.5,-6.5l10,-1z" />
+    <path android:fillColor="#E5487A" android:pathData="M36,120m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+</vector>

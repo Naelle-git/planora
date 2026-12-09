@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Illustration du minuteur Focus : un sablier et une petite plante. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp" android:height="160dp"
+    android:viewportWidth="160" android:viewportHeight="160">
+    <path android:fillColor="#1AFF8A4C" android:pathData="M80,80m-68,0a68,68 0,1 1,136 0a68,68 0,1 1,-136 0" />
+    <path android:fillColor="#5B4BDB" android:pathData="M50,30h60v8h-60zM50,122h60v8h-60z" />
+    <path android:fillColor="#FFFFFF" android:strokeColor="#5B4BDB" android:strokeWidth="3"
+        android:pathData="M58,38h44c0,22 -16,30 -16,42c0,12 16,20 16,42h-44c0,-22 16,-30 16,-42c0,-12 -16,-20 -16,-42z" />
+    <path android:fillColor="#FFC94D" android:pathData="M66,48h28c-2,10 -10,16 -14,24c-4,-8 -12,-14 -14,-24z" />
+    <path android:fillColor="#FFC94D" android:pathData="M64,118c2,-12 10,-16 16,-24c6,8 14,12 16,24z" />
+    <path android:fillColor="#13A89E" android:pathData="M128,108c-8,-2 -12,-10 -10,-18c8,2 12,10 10,18zM128,108c6,-4 14,-2 16,4c-6,4 -14,2 -16,-4z" />
+    <path android:fillColor="#E5487A" android:pathData="M120,108h16l-3,16h-10z" />
+</vector>
