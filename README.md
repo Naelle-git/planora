@@ -43,10 +43,6 @@ Planora regroupe ces responsabilités au même endroit et **analyse l'horaire à
 
 ## Aperçu
 
-| Accueil | Planning | Tâches | Focus | Progrès |
-|---|---|---|---|---|
-| ![Accueil](docs/screenshots/01_accueil.png) | ![Planning](docs/screenshots/02_planning.png) | ![Tâches](docs/screenshots/03_taches.png) | ![Focus](docs/screenshots/04_focus.png) | ![Progrès](docs/screenshots/05_progres.png) |
-
 > Astuce : au premier lancement, touchez **« Charger un exemple d'horaire »** pour découvrir l'application
 > avec un horaire réaliste (un conflit examen/travail y est volontairement placé).
 
