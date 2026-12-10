@@ -56,7 +56,7 @@ fun EventRow(
         else MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Row(Modifier.height(IntrinsicSize.Min).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.width(56.dp)) {
+            Column(Modifier.width(72.dp)) {
                 Text(formatTime(event.start), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 if (event.kind != EventKind.DEADLINE) {
                     Text(
