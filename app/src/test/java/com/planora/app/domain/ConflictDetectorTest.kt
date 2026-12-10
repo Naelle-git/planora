@@ -58,6 +58,17 @@ class ConflictDetectorTest {
     }
 
     @Test
+    fun `un examen pendant le cours de la même matière n'est pas un conflit`() {
+        val conflicts = ConflictDetector.detectForWeek(
+            week(
+                courses = listOf(course(1, DayOfWeek.WEDNESDAY, t(14), t(16), name = "Anglais")),
+                tasks = listOf(task(1, WEDNESDAY, type = TaskType.EXAM, time = t(15), duration = 60, courseId = 1))
+            )
+        )
+        assertTrue(conflicts.isEmpty())
+    }
+
+    @Test
     fun `une remise de devoir n'entre jamais en conflit`() {
         val conflicts = ConflictDetector.detectForWeek(
             week(

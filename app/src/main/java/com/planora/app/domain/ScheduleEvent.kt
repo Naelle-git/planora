@@ -21,7 +21,9 @@ data class ScheduleEvent(
     val date: LocalDate,
     val start: LocalTime,
     val end: LocalTime,
-    val colorArgb: Long? = null
+    val colorArgb: Long? = null,
+    /** Nom du cours lié (cours lui-même, ou cours de l'examen), pour reconnaître un examen passé en classe. */
+    val courseName: String? = null
 ) {
     /** Durée en minutes (0 pour une remise ponctuelle). */
     val durationMinutes: Int get() = TimeMath.minutesBetween(start, end)

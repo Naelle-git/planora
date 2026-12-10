@@ -46,7 +46,8 @@ object WeeklyPlanner {
                 date = day,
                 start = course.startTime,
                 end = course.endTime,
-                colorArgb = course.colorArgb
+                colorArgb = course.colorArgb,
+                courseName = course.name
             )
         }
 
@@ -73,7 +74,8 @@ object WeeklyPlanner {
                 date = day,
                 start = task.dueTime,
                 end = if (isExam) task.endTime else task.dueTime,
-                colorArgb = course?.colorArgb
+                colorArgb = course?.colorArgb,
+                courseName = course?.name
             )
         }
 

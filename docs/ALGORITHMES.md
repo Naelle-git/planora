@@ -44,7 +44,7 @@ pour chaque jour :
     E ← événements qui occupent une plage (cours, travail, examen ; pas les remises)
     pour i de 0 à |E|−1 :
         pour j de i+1 à |E|−1 :
-            si chevauche(E[i], E[j]) :
+            si chevauche(E[i], E[j]) et ce n'est pas un examen pendant le cours de la même matière :
                 gravité ← CRITIQUE si {E[i].type, E[j].type} contient EXAMEN et TRAVAIL
                           AVERTISSEMENT sinon
                 ajouter Conflit(jour, E[i], E[j], duréeCommune, gravité)

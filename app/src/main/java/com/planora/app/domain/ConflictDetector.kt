@@ -30,7 +30,8 @@ data class OverloadDay(val date: LocalDate, val busyMinutes: Int)
  * 1. garder les événements qui occupent une plage horaire (cours, travail, examens) ;
  * 2. comparer chaque paire (i, j) avec le test de chevauchement d'intervalles
  *    `débutA < finB ET débutB < finA` ;
- * 3. classer la gravité : examen + travail → CRITIQUE ; autre chevauchement → AVERTISSEMENT.
+ * 3. ignorer un examen qui a lieu pendant le cours de la même matière (examen passé en classe) ;
+ * 4. classer la gravité : examen + travail → CRITIQUE ; autre chevauchement → AVERTISSEMENT.
  * Complexité : O(n²) par jour, avec n petit (rarement plus de 10 événements), donc instantané.
  */
 object ConflictDetector {
@@ -43,6 +44,7 @@ object ConflictDetector {
                 val a = timed[i]
                 val b = timed[j]
                 if (!TimeMath.overlaps(a.start, a.end, b.start, b.end)) continue
+                if (isExamDuringOwnClass(a, b)) continue
                 // Deux cours qui se chevauchent sont souvent une erreur de saisie : on les signale aussi.
                 conflicts += Conflict(
                     date = date,
@@ -66,6 +68,13 @@ object ConflictDetector {
             val busy = WeeklyPlanner.busyMinutes(events)
             if (busy > limitHours * 60) OverloadDay(date, busy) else null
         }
+
+    /** Un examen d'anglais pendant le cours d'anglais est normal : ce n'est pas un conflit. */
+    internal fun isExamDuringOwnClass(a: ScheduleEvent, b: ScheduleEvent): Boolean {
+        val kinds = setOf(a.kind, b.kind)
+        return kinds == setOf(EventKind.EXAM, EventKind.COURSE) &&
+            a.courseName != null && a.courseName == b.courseName
+    }
 
     internal fun severityOf(a: EventKind, b: EventKind): ConflictSeverity {
         val kinds = setOf(a, b)
