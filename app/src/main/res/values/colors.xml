@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_primary">#5B4BDB</color>
-    <color name="brand_secondary">#13A89E</color>
-    <color name="window_background">#FBF8FF</color>
-    <color name="ic_launcher_background">#5B4BDB</color>
+    <color name="brand_primary">#4B3FD1</color>
+    <color name="brand_secondary">#0E9E8C</color>
+    <color name="window_background">#F7F6FB</color>
+    <color name="ic_launcher_background">#4B3FD1</color>
+    <!-- Couleurs des illustrations (version claire ; la version sombre est dans values-night). -->
+    <color name="ill_halo">#ECEAFB</color>
+    <color name="ill_star">#F2B630</color>
+    <color name="ill_orbit">#B9B2F5</color>
+    <color name="ill_planet">#4B3FD1</color>
+    <color name="ill_planet_band">#6C63FF</color>
+    <color name="ill_moon">#0E9E8C</color>
+    <color name="ill_on_moon">#FFFFFF</color>
 </resources>

@@ -284,7 +284,7 @@ private fun CourseDropdown(
             courses.distinctBy { it.second }.forEach { (id, name) ->
                 DropdownMenuItem(
                     text = { Text(name) },
-                    leadingIcon = { ColorDot(Color(colors[id] ?: 0xFF5B4BDB)) },
+                    leadingIcon = { ColorDot(Color(colors[id] ?: 0xFF4B3FD1)) },
                     onClick = { onSelect(id); expanded = false }
                 )
             }

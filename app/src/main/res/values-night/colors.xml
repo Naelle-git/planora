@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="window_background">#13121A</color>
+    <color name="window_background">#0F0E1A</color>
+    <!-- Couleurs des illustrations en mode sombre. -->
+    <color name="ill_halo">#1A1928</color>
+    <color name="ill_star">#FFC94D</color>
+    <color name="ill_orbit">#5A52B8</color>
+    <color name="ill_planet">#A79DFF</color>
+    <color name="ill_planet_band">#8F88FF</color>
+    <color name="ill_moon">#4FD8C4</color>
+    <color name="ill_on_moon">#062F2A</color>
 </resources>

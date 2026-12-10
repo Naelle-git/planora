@@ -17,18 +17,12 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.planora.app.R
+import com.planora.app.ui.theme.PlanoraColors
 import com.planora.app.data.local.entity.Priority
 import com.planora.app.data.local.entity.TaskType
 import com.planora.app.domain.EventKind
 import com.planora.app.domain.ScheduleEvent
 import com.planora.app.domain.InputValidator
-import com.planora.app.ui.theme.Coral
-import com.planora.app.ui.theme.DeadlineColor
-import com.planora.app.ui.theme.ExamColor
-import com.planora.app.ui.theme.Rose
-import com.planora.app.ui.theme.Teal
-import com.planora.app.ui.theme.Violet
-import com.planora.app.ui.theme.WorkColor
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -115,10 +109,12 @@ fun Priority.label(): String = stringResource(
     }
 )
 
+/** Couleur d'une priorité ; elle s'adapte au mode clair/sombre. */
+@Composable
 fun Priority.color(): Color = when (this) {
-    Priority.LOW -> Teal
-    Priority.MEDIUM -> Coral
-    Priority.HIGH -> Rose
+    Priority.LOW -> PlanoraColors.current.success
+    Priority.MEDIUM -> PlanoraColors.current.work
+    Priority.HIGH -> PlanoraColors.current.exam
 }
 
 @Composable
@@ -156,11 +152,12 @@ fun EventKind.icon(): ImageVector = when (this) {
 }
 
 /** Couleur d'un événement : celle du cours si elle existe, sinon celle de son type. */
+@Composable
 fun ScheduleEvent.displayColor(): Color = when (kind) {
-    EventKind.WORK -> WorkColor
-    EventKind.EXAM -> colorArgb?.let { Color(it) } ?: ExamColor
-    EventKind.COURSE -> colorArgb?.let { Color(it) } ?: Violet
-    EventKind.DEADLINE -> colorArgb?.let { Color(it) } ?: DeadlineColor
+    EventKind.WORK -> PlanoraColors.current.work
+    EventKind.EXAM -> colorArgb?.let { Color(it) } ?: PlanoraColors.current.exam
+    EventKind.COURSE -> colorArgb?.let { Color(it) } ?: PlanoraColors.current.course
+    EventKind.DEADLINE -> colorArgb?.let { Color(it) } ?: PlanoraColors.current.deadline
 }
 
 /** Message d'erreur de validation, ou `null`. */

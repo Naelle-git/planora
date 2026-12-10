@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.planora.app.R
+import com.planora.app.ui.theme.PlanoraColors
 import com.planora.app.ui.AppViewModelProvider
 import com.planora.app.ui.components.ColorDot
 import com.planora.app.ui.components.EmptyState
@@ -45,10 +46,6 @@ import com.planora.app.ui.components.ProgressBar
 import com.planora.app.ui.components.SectionHeader
 import com.planora.app.ui.components.dayName
 import com.planora.app.ui.components.formatDuration
-import com.planora.app.ui.theme.Coral
-import com.planora.app.ui.theme.Rose
-import com.planora.app.ui.theme.Teal
-import com.planora.app.ui.theme.Violet
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 
@@ -87,9 +84,9 @@ fun ProgressScreen(viewModel: ProgressViewModel = viewModel(factory = AppViewMod
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile(stringResource(R.string.stat_done_week), summary.completedThisWeek.toString(), Teal, Modifier.weight(1f))
-                StatTile(stringResource(R.string.stat_overdue), summary.overdueTasks.toString(), Rose, Modifier.weight(1f))
-                StatTile(stringResource(R.string.stat_streak), summary.focusStreakDays.toString(), Coral, Modifier.weight(1f))
+                StatTile(stringResource(R.string.stat_done_week), summary.completedThisWeek.toString(), PlanoraColors.current.success, Modifier.weight(1f))
+                StatTile(stringResource(R.string.stat_overdue), summary.overdueTasks.toString(), PlanoraColors.current.exam, Modifier.weight(1f))
+                StatTile(stringResource(R.string.stat_streak), summary.focusStreakDays.toString(), PlanoraColors.current.work, Modifier.weight(1f))
             }
 
             SectionHeader(stringResource(R.string.progress_focus_chart, formatDuration(summary.focusMinutesThisWeek)))
@@ -122,13 +119,14 @@ fun ProgressScreen(viewModel: ProgressViewModel = viewModel(factory = AppViewMod
 private fun CompletionRing(rate: Float) {
     val animated by animateFloatAsState(rate, label = "completion")
     val track = MaterialTheme.colorScheme.surfaceVariant
+    val arcColor = MaterialTheme.colorScheme.primary
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(96.dp)) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 10.dp.toPx()
             val arc = Size(size.width - stroke, size.height - stroke)
             val tl = Offset(stroke / 2, stroke / 2)
             drawArc(track, 0f, 360f, false, tl, arc, style = Stroke(stroke))
-            drawArc(Violet, -90f, 360f * animated, false, tl, arc, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(arcColor, -90f, 360f * animated, false, tl, arc, style = Stroke(stroke, cap = StrokeCap.Round))
         }
         Text("${(rate * 100).toInt()} %", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
     }
@@ -149,6 +147,7 @@ private fun StatTile(label: String, value: String, color: Color, modifier: Modif
 private fun FocusBarChart(minutesByDay: List<Int>, modifier: Modifier = Modifier) {
     val max = (minutesByDay.maxOrNull() ?: 0).coerceAtLeast(30)
     val track = MaterialTheme.colorScheme.surfaceVariant
+    val barColor = MaterialTheme.colorScheme.primary
     val description = minutesByDay.mapIndexed { i, m -> "${DayOfWeek.of(i + 1)}: $m" }.joinToString()
     Column(modifier) {
         Canvas(Modifier.fillMaxWidth().height(140.dp).semantics { contentDescription = description }) {
@@ -158,7 +157,7 @@ private fun FocusBarChart(minutesByDay: List<Int>, modifier: Modifier = Modifier
                 val x = slot * i + (slot - barWidth) / 2
                 drawRoundRect(track, Offset(x, 0f), Size(barWidth, size.height), CornerRadius(8f, 8f))
                 val h = size.height * minutes / max
-                if (h > 0) drawRoundRect(Violet, Offset(x, size.height - h), Size(barWidth, h), CornerRadius(8f, 8f))
+                if (h > 0) drawRoundRect(barColor, Offset(x, size.height - h), Size(barWidth, h), CornerRadius(8f, 8f))
             }
         }
         Spacer(Modifier.height(6.dp))

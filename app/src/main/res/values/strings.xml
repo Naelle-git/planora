@@ -39,9 +39,9 @@
     <string name="cd_has_photo">Photo jointe</string>
     <string name="cd_selected">Sélectionné</string>
     <string name="cd_task_photo">Photo jointe à la tâche</string>
-    <string name="greeting_morning">Bonjour 👋</string>
-    <string name="greeting_afternoon">Bon après-midi 👋</string>
-    <string name="greeting_evening">Bonsoir 👋</string>
+    <string name="greeting_morning">Bonjour</string>
+    <string name="greeting_afternoon">Bon après-midi</string>
+    <string name="greeting_evening">Bonsoir</string>
     <string name="welcome_title">Bienvenue dans Planora</string>
     <string name="welcome_message">Regroupe tes cours, ton travail et tes devoirs au même endroit. Planora te prévient quand un examen tombe pendant un quart de travail.</string>
     <string name="dashboard_today">Aujourd\'hui</string>
@@ -214,5 +214,19 @@
         <item quantity="one">%d jour</item>
         <item quantity="many">%d jours</item>
         <item quantity="other">%d jours</item>
+    </plurals>
+    <string name="settings_appearance">Apparence</string>
+    <string name="theme_system">Automatique</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="dashboard_see_in_planning">Voir dans le planning</string>
+    <string name="cd_week_progress">%1$d tâches sur %2$d faites cette semaine</string>
+    <string name="planning_deadlines">À remettre ce jour-là</string>
+    <string name="focus_today">Aujourd\'hui</string>
+    <string name="focus_today_minutes">%1$s de focus</string>
+    <plurals name="dashboard_exam_badge">
+        <item quantity="one">%d examen</item>
+        <item quantity="many">%d examens</item>
+        <item quantity="other">%d examens</item>
     </plurals>
 </resources>

@@ -1,8 +1,16 @@
 package com.planora.app.ui.focus
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.Brush
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +53,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -55,8 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.planora.app.R
 import com.planora.app.ui.AppViewModelProvider
-import com.planora.app.ui.theme.Teal
-import com.planora.app.ui.theme.Violet
+import com.planora.app.ui.theme.PlanoraColors
 
 /**
  * Minuteur Focus : anneau de progression animé, commandes lecture/pause/arrêt/passer
@@ -76,7 +82,19 @@ fun FocusScreen(viewModel: FocusViewModel = viewModel(factory = AppViewModelProv
     }
 
     val isFocus = state.phase == FocusPhase.FOCUS
-    val ringColor = if (isFocus) Violet else Teal
+    val ringColor = if (isFocus) MaterialTheme.colorScheme.primary else PlanoraColors.current.success
+    val moonColor = PlanoraColors.current.moon
+
+    // « Respiration » : pendant que le minuteur tourne, un halo grandit et rétrécit doucement
+    // (cycle de 4 s, le rythme d'une respiration calme).
+    val breathing = rememberInfiniteTransition(label = "breathing")
+    val breath by breathing.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2000, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "breath"
+    )
+    val glow = if (state.isRunning) breath else 0.4f
     val animatedProgress by animateFloatAsState(state.progress, label = "focusProgress")
 
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_focus)) }) }) { padding ->
@@ -84,7 +102,7 @@ fun FocusScreen(viewModel: FocusViewModel = viewModel(factory = AppViewModelProv
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Image(painterResource(R.drawable.ill_focus), contentDescription = null, modifier = Modifier.size(96.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 stringResource(if (isFocus) R.string.focus_phase_focus else R.string.focus_phase_break),
                 style = MaterialTheme.typography.titleLarge,
@@ -92,14 +110,35 @@ fun FocusScreen(viewModel: FocusViewModel = viewModel(factory = AppViewModelProv
             )
             Spacer(Modifier.height(16.dp))
 
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(240.dp)) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(280.dp)) {
                 val track = MaterialTheme.colorScheme.surfaceVariant
+                val inner = MaterialTheme.colorScheme.surfaceContainerLow
                 Canvas(Modifier.fillMaxSize()) {
-                    val stroke = 16.dp.toPx()
-                    val arcSize = Size(size.width - stroke, size.height - stroke)
-                    val topLeft = Offset(stroke / 2, stroke / 2)
+                    val stroke = 12.dp.toPx()
+                    val margin = 18.dp.toPx() // place laissée au halo autour de l'anneau
+                    val radius = size.minDimension / 2 - margin - stroke / 2
+                    // Halo qui « respire »
+                    drawCircle(
+                        Brush.radialGradient(
+                            0.75f to ringColor.copy(alpha = 0.10f + 0.18f * glow),
+                            1f to ringColor.copy(alpha = 0f),
+                            center = center,
+                            radius = radius + stroke / 2 + margin * (0.6f + 0.4f * glow)
+                        ),
+                        radius = radius + stroke / 2 + margin
+                    )
+                    drawCircle(inner, radius = radius)
+                    val arcSize = Size(radius * 2, radius * 2)
+                    val topLeft = Offset(center.x - radius, center.y - radius)
                     drawArc(track, 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
                     drawArc(ringColor, -90f, 360f * animatedProgress, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+                    // La « lune » du logo suit le bout de l'anneau.
+                    val angle = Math.toRadians((-90.0 + 360.0 * animatedProgress))
+                    drawCircle(
+                        moonColor,
+                        radius = stroke * 0.75f,
+                        center = Offset(center.x + radius * cos(angle).toFloat(), center.y + radius * sin(angle).toFloat())
+                    )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     val m = state.remainingSeconds / 60

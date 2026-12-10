@@ -33,27 +33,27 @@ object DemoData {
 
         val mobile = scheduleRepository.saveCourse(
             CourseEntity(name = "Programmation mobile", code = "420-DA4", teacher = "M. Tremblay",
-                room = "B-204", colorArgb = 0xFF5B4BDB, dayOfWeek = DayOfWeek.MONDAY,
+                room = "B-204", colorArgb = 0xFF4B3FD1, dayOfWeek = DayOfWeek.MONDAY,
                 startTime = t(8, 30), endTime = t(11, 30))
         )
         scheduleRepository.saveCourse(
             CourseEntity(name = "Programmation mobile", code = "420-DA4", teacher = "M. Tremblay",
-                room = "Labo C-110", colorArgb = 0xFF5B4BDB, dayOfWeek = DayOfWeek.THURSDAY,
+                room = "Labo C-110", colorArgb = 0xFF4B3FD1, dayOfWeek = DayOfWeek.THURSDAY,
                 startTime = t(13), endTime = t(16))
         )
         val bd = scheduleRepository.saveCourse(
             CourseEntity(name = "Bases de données", code = "420-BD3", teacher = "Mme Nguyen",
-                room = "A-315", colorArgb = 0xFF13A89E, dayOfWeek = DayOfWeek.TUESDAY,
+                room = "A-315", colorArgb = 0xFF0E9E8C, dayOfWeek = DayOfWeek.TUESDAY,
                 startTime = t(9), endTime = t(12))
         )
         val anglais = scheduleRepository.saveCourse(
             CourseEntity(name = "Anglais", code = "604-101", teacher = "Ms. Smith",
-                room = "D-102", colorArgb = 0xFFFF8A4C, dayOfWeek = DayOfWeek.WEDNESDAY,
+                room = "D-102", colorArgb = 0xFFE8803F, dayOfWeek = DayOfWeek.WEDNESDAY,
                 startTime = t(14), endTime = t(16))
         )
         val web = scheduleRepository.saveCourse(
             CourseEntity(name = "Développement Web", code = "420-WB2", teacher = "M. Roy",
-                room = "B-210", colorArgb = 0xFFE5487A, dayOfWeek = DayOfWeek.FRIDAY,
+                room = "B-210", colorArgb = 0xFFD9467A, dayOfWeek = DayOfWeek.FRIDAY,
                 startTime = t(8, 30), endTime = t(11, 30))
         )
 

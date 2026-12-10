@@ -38,9 +38,9 @@
     <string name="cd_has_photo">Photo attached</string>
     <string name="cd_selected">Selected</string>
     <string name="cd_task_photo">Photo attached to the task</string>
-    <string name="greeting_morning">Good morning 👋</string>
-    <string name="greeting_afternoon">Good afternoon 👋</string>
-    <string name="greeting_evening">Good evening 👋</string>
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
     <string name="welcome_title">Welcome to Planora</string>
     <string name="welcome_message">Bring your classes, your job and your homework together. Planora warns you when an exam lands on a work shift.</string>
     <string name="dashboard_today">Today</string>
@@ -207,5 +207,18 @@
     <plurals name="streak_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
+    </plurals>
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">Automatic</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="dashboard_see_in_planning">See in planner</string>
+    <string name="cd_week_progress">%1$d of %2$d tasks done this week</string>
+    <string name="planning_deadlines">Due that day</string>
+    <string name="focus_today">Today</string>
+    <string name="focus_today_minutes">%1$s of focus</string>
+    <plurals name="dashboard_exam_badge">
+        <item quantity="one">%d exam</item>
+        <item quantity="other">%d exams</item>
     </plurals>
 </resources>
