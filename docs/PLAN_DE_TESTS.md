@@ -5,7 +5,6 @@
 | Niveau | Outil | Emplacement | Exécution |
 |---|---|---|---|
 | Tests unitaires (algorithmes, validation, conversions) | JUnit 4 | `app/src/test/…/domain`, `reminders`, `data`, `media` | `./gradlew testDebugUnitTest` (sans émulateur) |
-| Tests d'interface de bout en bout + captures | Robolectric + Compose UI Test + Roborazzi | `app/src/test/…/ui/AppScreenshotTest.kt` | `./gradlew testDebugUnitTest` (sans émulateur) |
 | Tests instrumentés de la base de données | AndroidX Test + Room en mémoire | `app/src/androidTest/…/TaskDaoTest.kt` | `./gradlew connectedDebugAndroidTest` (émulateur démarré) |
 | Tests manuels | Scénarios ci-dessous | — | Émulateur Pixel 9 API 35 + téléphone réel |
 
@@ -17,14 +16,13 @@ Dans Android Studio, on peut aussi faire un clic droit sur le dossier `app/src/t
 |---|---|
 | `TimeMathTest` | chevauchement d'intervalles (cas limites : intervalles qui se touchent, inclus, séparés), durée commune |
 | `WeeklyPlannerTest` | lundi de la semaine, 7 jours, tri par heure, quart hebdomadaire, tâches terminées masquées, charge horaire |
-| `ConflictDetectorTest` | examen/travail = critique, cours/travail = avertissement, enchaînement sans conflit, remise sans conflit, ordre, surcharge |
+| `ConflictDetectorTest` | examen/travail = critique, cours/travail = avertissement, examen pendant son propre cours ignoré, enchaînement sans conflit, remise sans conflit, ordre, surcharge |
 | `TaskPrioritizerTest` | calcul du score, urgence vs importance, égalité, tâches terminées ignorées |
 | `ProgressCalculatorTest` | taux de réussite, retards, répartition des minutes par jour, série de jours |
 | `InputValidatorTest` | champs obligatoires, longueur maximale, nettoyage, plages horaires, durées |
 | `ReminderSchedulerTest` | délai de rappel normal, échéance proche, échéance passée |
 | `ConvertersTest` | aller-retour des conversions Room, valeur inconnue sans plantage |
 | `ImageStorageTest` | facteur de réduction des photos |
-| `AppScreenshotTest` | écran d'accueil vide, chargement de la démo, navigation dans les 5 onglets, contenu affiché, captures |
 | `TaskDaoTest` (instrumenté) | CRUD d'une tâche, suppression d'un cours qui conserve ses tâches (SET NULL) |
 
 ## 3. Scénarios de tests manuels

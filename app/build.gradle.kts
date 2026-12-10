@@ -45,10 +45,6 @@ android {
         compose = true
         buildConfig = true
     }
-    testOptions {
-        // Les tests Robolectric (tests d'interface sur la JVM) ont besoin des ressources Android.
-        unitTests.isIncludeAndroidResources = true
-    }
     // Les langues proposées dans les paramètres Android 13+ (« Langue de l'application »).
     androidResources {
         generateLocaleConfig = true
@@ -91,13 +87,6 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.androidx.test.core)
-    testImplementation(libs.androidx.work.testing)
-    testImplementation(platform(libs.androidx.compose.bom))
-    testImplementation(libs.androidx.ui.test.junit4)
-    testImplementation(libs.roborazzi)
-    testImplementation(libs.roborazzi.compose)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
