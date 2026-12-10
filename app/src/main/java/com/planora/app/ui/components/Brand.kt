@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -79,6 +80,8 @@ fun PlanoraWordmark(modifier: Modifier = Modifier) {
  * L'animation ne se joue qu'une fois, à la première apparition de l'élément.
  */
 fun Modifier.riseIn(index: Int = 0): Modifier = composed {
+    // Dans l'aperçu d'Android Studio, aucune animation ne tourne : on affiche directement l'état final.
+    if (LocalInspectionMode.current) return@composed this
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         progress.animateTo(1f, tween(durationMillis = 450, delayMillis = 80 * index.coerceAtMost(6), easing = FastOutSlowInEasing))

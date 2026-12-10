@@ -180,7 +180,7 @@ fun PlanningScreen(
 
                     if (state.events.any { it.occupiesTime }) {
                         val critical = state.conflicts.filter { it.severity == ConflictSeverity.CRITICAL }
-                            .flatMap { listOf(it.first, it.second) }.toSet()
+                            .flatMap { listOf(it.first, it.second) }.filter { it.kind == EventKind.EXAM }.toSet()
                         DayGrid(state.events, state.conflicts, critical, onOpenEvent)
                     }
                 }
@@ -251,7 +251,7 @@ private fun DayGrid(
     val colors = PlanoraColors.current
     val hours = DayLayout.hourRange(events)
     val hourHeight = 60.dp
-    val labelWidth = 48.dp
+    val labelWidth = 60.dp
     val placed = DayLayout.layout(events)
     val firstMinute = hours.first * 60
     fun y(time: java.time.LocalTime) = hourHeight * ((TimeMath.minutesOfDay(time) - firstMinute) / 60f)
@@ -271,10 +271,17 @@ private fun DayGrid(
                 Box(Modifier.weight(1f).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
             }
         }
-        // Périodes en conflit, teintées
-        conflicts.forEach { c ->
-            val start = maxOf(c.first.start, c.second.start)
-            val end = minOf(c.first.end, c.second.end)
+        // Périodes en conflit, teintées (les périodes qui se touchent sont fusionnées en une seule bande).
+        val bands = conflicts
+            .map { maxOf(it.first.start, it.second.start) to minOf(it.first.end, it.second.end) }
+            .sortedBy { it.first }
+            .fold(mutableListOf<Pair<java.time.LocalTime, java.time.LocalTime>>()) { acc, band ->
+                val last = acc.lastOrNull()
+                if (last != null && band.first <= last.second) acc[acc.lastIndex] = last.first to maxOf(last.second, band.second)
+                else acc += band
+                acc
+            }
+        bands.forEach { (start, end) ->
             Box(
                 Modifier
                     .offset(x = labelWidth, y = y(start) + 6.dp)

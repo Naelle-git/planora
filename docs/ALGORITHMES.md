@@ -116,3 +116,19 @@ répéter toutes les 250 ms (coroutine, delay non bloquant) :
 On cherche la plus grande puissance de 2 (`inSampleSize`) qui garde l'image au-dessus de la taille cible
 (1600 px) : `tant que largeur/(2·s) ≥ cible ou hauteur/(2·s) ≥ cible : s ← 2·s`.
 Une photo de 4000 × 3000 est ainsi décodée en 2000 × 1500, ce qui divise la mémoire utilisée par 4.
+
+## 9. Grille horaire du planning — `DayLayout`
+
+Pour dessiner la journée comme un agenda, chaque bloc reçoit une **colonne** : deux blocs qui se
+chevauchent sont posés côte à côte, ce qui rend un conflit visible d'un coup d'œil.
+
+1. Trier les événements par heure de début (le plus long d'abord en cas d'égalité).
+2. Former des **grappes** : une grappe se ferme quand un événement commence après la fin de tous
+   ceux déjà vus (il ne peut plus rien chevaucher de la grappe).
+3. Dans la grappe, poser chaque événement dans la **première colonne libre** (dont le dernier bloc
+   est terminé), sinon ouvrir une nouvelle colonne.
+4. Tous les blocs d'une grappe partagent le même nombre de colonnes, donc la même largeur.
+
+Complexité : O(n log n) pour le tri, puis O(n·k) avec k colonnes (k reste très petit).
+Exemple : Café Central 12 h–17 h, Anglais 14 h–16 h, Oral 15 h–16 h → 3 colonnes.
+Les remises (instants sans durée) sont exclues et affichées en liste au-dessus de la grille.

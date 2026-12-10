@@ -17,6 +17,7 @@ Dans Android Studio, on peut aussi faire un clic droit sur le dossier `app/src/t
 | `TimeMathTest` | chevauchement d'intervalles (cas limites : intervalles qui se touchent, inclus, séparés), durée commune |
 | `WeeklyPlannerTest` | lundi de la semaine, 7 jours, tri par heure, quart hebdomadaire, tâches terminées masquées, charge horaire |
 | `ConflictDetectorTest` | examen/travail = critique, cours/travail = avertissement, examen pendant son propre cours ignoré, enchaînement sans conflit, remise sans conflit, ordre, surcharge |
+| `DayLayoutTest` | grille horaire : blocs côte à côte (cas du mercredi), colonne réutilisée, grappes indépendantes, remises ignorées, plage d'heures |
 | `TaskPrioritizerTest` | calcul du score, urgence vs importance, égalité, tâches terminées ignorées |
 | `ProgressCalculatorTest` | taux de réussite, retards, répartition des minutes par jour, série de jours |
 | `InputValidatorTest` | champs obligatoires, longueur maximale, nettoyage, plages horaires, durées |
