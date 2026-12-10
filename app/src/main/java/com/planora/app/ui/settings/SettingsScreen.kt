@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
@@ -48,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.planora.app.BuildConfig
 import com.planora.app.R
+import com.planora.app.data.prefs.ThemeMode
 import com.planora.app.reminders.NotificationHelper
 import com.planora.app.ui.AppViewModelProvider
 import com.planora.app.ui.components.ConfirmDeleteDialog
@@ -79,6 +81,22 @@ fun SettingsScreen(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Apparence : automatique (suit le téléphone), clair ou sombre.
+            SectionHeader(stringResource(R.string.settings_appearance))
+            PlanoraCard {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Outlined.DarkMode, null, tint = MaterialTheme.colorScheme.primary)
+                    listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark)
+                        .forEach { (mode, label) ->
+                            FilterChip(
+                                selected = settings.themeMode == mode,
+                                onClick = { viewModel.setThemeMode(mode) },
+                                label = { Text(stringResource(label)) }
+                            )
+                        }
+                }
+            }
+
             // Langue : AppCompat applique la langue à toute l'application et s'en souvient.
             SectionHeader(stringResource(R.string.settings_language))
             PlanoraCard {

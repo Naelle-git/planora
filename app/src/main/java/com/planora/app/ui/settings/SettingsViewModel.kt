@@ -3,6 +3,8 @@ package com.planora.app.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.planora.app.data.prefs.SettingsRepository
+import com.planora.app.data.prefs.ThemeMode
+import com.planora.app.ui.theme.applyThemeMode
 import com.planora.app.data.prefs.UserSettings
 import com.planora.app.data.repository.TaskRepository
 import com.planora.app.di.AppContainer
@@ -31,6 +33,12 @@ class SettingsViewModel(
     fun setFocusMinutes(minutes: Int) = viewModelScope.launch { settingsRepository.setFocusMinutes(minutes) }
     fun setBreakMinutes(minutes: Int) = viewModelScope.launch { settingsRepository.setBreakMinutes(minutes) }
     fun setLoadLimit(hours: Int) = viewModelScope.launch { settingsRepository.setDailyLoadLimitHours(hours) }
+
+    /** Enregistre le choix d'apparence puis l'applique tout de suite à l'application. */
+    fun setThemeMode(mode: ThemeMode) = viewModelScope.launch {
+        settingsRepository.setThemeMode(mode)
+        applyThemeMode(mode)
+    }
 
     fun loadDemo() = viewModelScope.launch { container.loadDemoDataIfEmpty() }
     fun resetAll() = viewModelScope.launch { container.resetAllData() }

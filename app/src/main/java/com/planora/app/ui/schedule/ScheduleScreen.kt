@@ -44,7 +44,7 @@ import com.planora.app.ui.components.PlanoraCard
 import com.planora.app.ui.components.dayName
 import com.planora.app.ui.components.formatMediumDate
 import com.planora.app.ui.components.formatTime
-import com.planora.app.ui.theme.WorkColor
+import com.planora.app.ui.theme.PlanoraColors
 
 /** « Mon horaire » : gérer les cours (onglet 1) et les quarts de travail (onglet 2). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -115,7 +115,7 @@ fun ScheduleScreen(
                         items(shifts, key = { it.id }) { shift ->
                             PlanoraCard(onClick = { onOpenShift(shift.id) }) {
                                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    ColorDot(WorkColor, size = 14)
+                                    ColorDot(PlanoraColors.current.work, size = 14)
                                     Spacer(Modifier.size(12.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(

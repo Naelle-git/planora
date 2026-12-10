@@ -1,6 +1,7 @@
 package com.planora.app.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -77,9 +78,9 @@ fun EmptyState(
         Image(
             painter = painterResource(imageRes),
             contentDescription = null, // image décorative : ignorée par TalkBack
-            modifier = Modifier.size(width = 200.dp, height = 160.dp)
+            modifier = Modifier.size(width = 210.dp, height = 175.dp)
         )
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(
             message,
             style = MaterialTheme.typography.bodyMedium,
@@ -142,7 +143,11 @@ fun ColorPicker(
     }
 }
 
-/** Carte simple aux coins arrondis, utilisée partout dans l'application. */
+/**
+ * Carte simple aux coins arrondis, utilisée partout dans l'application.
+ * Par défaut : fond « surface » avec un fin contour ; une carte colorée (conflit, suggestion…)
+ * passe sa propre couleur et n'a pas de contour.
+ */
 @Composable
 fun PlanoraCard(
     modifier: Modifier = Modifier,
@@ -151,10 +156,12 @@ fun PlanoraCard(
     content: @Composable () -> Unit
 ) {
     val colors = CardDefaults.cardColors(containerColor = containerColor)
+    val border = if (containerColor == MaterialTheme.colorScheme.surfaceContainerLow)
+        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
     if (onClick != null) {
-        Card(onClick = onClick, modifier = modifier.fillMaxWidth(), colors = colors) { content() }
+        Card(onClick = onClick, modifier = modifier.fillMaxWidth(), colors = colors, border = border) { content() }
     } else {
-        Card(modifier = modifier.fillMaxWidth(), colors = colors) { content() }
+        Card(modifier = modifier.fillMaxWidth(), colors = colors, border = border) { content() }
     }
 }
 

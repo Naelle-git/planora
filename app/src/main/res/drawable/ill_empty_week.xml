@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Illustration « semaine vide » : un calendrier, une tasse de café (le travail) et un livre (les études). -->
+<!-- Illustration « journée libre » : la planète Planora au repos, avec une lune en croissant et des étoiles. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="200dp" android:height="160dp"
-    android:viewportWidth="200" android:viewportHeight="160">
-    <path android:fillColor="#1A13A89E" android:pathData="M100,82m-72,0a72,72 0,1 1,144 0a72,72 0,1 1,-144 0" />
-    <path android:fillColor="#FFFFFF" android:strokeColor="#5B4BDB" android:strokeWidth="3"
-        android:pathData="M52,40h76a8,8 0,0 1,8 8v64a8,8 0,0 1,-8 8h-76a8,8 0,0 1,-8 -8v-64a8,8 0,0 1,8 -8z" />
-    <path android:fillColor="#5B4BDB" android:pathData="M52,40h76a8,8 0,0 1,8 8v10h-92v-10a8,8 0,0 1,8 -8z" />
-    <path android:fillColor="#5B4BDB" android:pathData="M64,30h6v16h-6zM110,30h6v16h-6z" />
-    <path android:fillColor="#D9D4F7" android:pathData="M56,68h14v10h-14zM76,68h14v10h-14zM116,68h14v10h-14zM56,86h14v10h-14zM96,86h14v10h-14zM116,86h14v10h-14zM56,104h14v8h-14zM76,104h14v8h-14z" />
-    <path android:fillColor="#13A89E" android:pathData="M96,68h14v10h-14z" />
-    <path android:fillColor="#FF8A4C" android:pathData="M76,86h14v10h-14z" />
-    <path android:fillColor="#FF8A4C" android:pathData="M146,96h22v20a8,8 0,0 1,-8 8h-6a8,8 0,0 1,-8 -8z" />
-    <path android:strokeColor="#FF8A4C" android:strokeWidth="3" android:fillColor="#00000000" android:pathData="M168,101a5,5 0,0 1,0 10" />
-    <path android:strokeColor="#B9B2F0" android:strokeWidth="2.5" android:fillColor="#00000000" android:strokeLineCap="round" android:pathData="M152,88q3,-5 0,-10M160,88q3,-5 0,-10" />
-    <path android:fillColor="#E5487A" android:pathData="M22,112h30v8h-30z" />
-    <path android:fillColor="#13A89E" android:pathData="M26,104h26v8h-26z" />
+    android:width="240dp" android:height="200dp"
+    android:viewportWidth="240" android:viewportHeight="200">
+    <path android:fillColor="@color/ill_halo" android:pathData="M120,104m-92,0a92,92 0,1 1,184,0a92,92 0,1 1,-184,0" />
+    <path android:fillColor="@color/ill_star" android:pathData="M52,52l3,7l7,3l-7,3l-3,7l-3,-7l-7,-3l7,-3z" />
+    <path android:fillColor="@color/ill_star" android:pathData="M186,150l2,5l5,2l-5,2l-2,5l-2,-5l-5,-2l5,-2z" />
+    <path android:fillColor="@color/ill_star" android:pathData="M66,150m-3,0a3,3 0,1 1,6,0a3,3 0,1 1,-6,0" />
+    <path android:fillColor="@color/ill_star" android:pathData="M160,30m-2.5,0a2.5,2.5 0,1 1,5.0,0a2.5,2.5 0,1 1,-5.0,0" />
+    <group android:rotation="-18" android:pivotX="120" android:pivotY="112">
+        <path android:strokeColor="@color/ill_orbit" android:strokeWidth="3" android:fillColor="#00000000"
+            android:pathData="M38,112a82,24 0,1 0,164 0a82,24 0,1 0,-164 0z" />
+    </group>
+    <path android:fillColor="@color/ill_planet" android:pathData="M120,112m-40,0a40,40 0,1 1,80,0a40,40 0,1 1,-80,0" />
+    <path android:strokeColor="@color/ill_planet_band" android:strokeWidth="6" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M90,102c16,7 42,7 60,-4" />
+    <!-- Lune en croissant : un disque turquoise masqué par un disque de la couleur du halo. -->
+    <path android:fillColor="@color/ill_moon" android:pathData="M168,60m-18,0a18,18 0,1 1,36,0a18,18 0,1 1,-36,0" />
+    <path android:fillColor="@color/ill_halo" android:pathData="M176,54m-15,0a15,15 0,1 1,30,0a15,15 0,1 1,-30,0" />
 </vector>

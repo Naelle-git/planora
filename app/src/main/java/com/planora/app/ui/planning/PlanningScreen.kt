@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,8 +13,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -49,11 +52,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.planora.app.R
+import com.planora.app.domain.Conflict
 import com.planora.app.domain.ConflictSeverity
+import com.planora.app.domain.DayLayout
+import com.planora.app.domain.ScheduleEvent
+import com.planora.app.domain.TimeMath
 import com.planora.app.domain.EventKind
 import com.planora.app.ui.AppViewModelProvider
 import com.planora.app.ui.components.EmptyState
@@ -64,8 +72,10 @@ import com.planora.app.ui.components.formatDuration
 import com.planora.app.ui.components.formatLongDate
 import com.planora.app.ui.components.formatShortDate
 import com.planora.app.ui.components.formatTime
-import com.planora.app.ui.theme.ConflictColor
-import com.planora.app.ui.theme.WorkColor
+import com.planora.app.ui.components.displayColor
+import com.planora.app.ui.components.label
+import com.planora.app.ui.components.riseIn
+import com.planora.app.ui.theme.PlanoraColors
 import java.time.LocalDate
 import java.time.format.TextStyle
 
@@ -138,7 +148,7 @@ fun PlanningScreen(
             DayStrip(state.days, state.selectedDay, state.today, viewModel::selectDay)
             Text(
                 formatLongDate(state.selectedDay),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
             if (state.events.isEmpty()) {
@@ -148,41 +158,170 @@ fun PlanningScreen(
                     message = stringResource(R.string.planning_empty_message)
                 )
             } else {
-                val conflictEvents = state.conflicts.flatMap { listOf(it.first, it.second) }.toSet()
-                LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(state.conflicts) { conflict ->
-                        val critical = conflict.severity == ConflictSeverity.CRITICAL
-                        PlanoraCard(containerColor = MaterialTheme.colorScheme.errorContainer) {
-                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.WarningAmber, null, tint = MaterialTheme.colorScheme.error)
-                                Spacer(Modifier.size(8.dp))
-                                Text(
-                                    stringResource(
-                                        if (critical) R.string.conflict_critical_detail else R.string.conflict_detail,
-                                        conflict.first.title,
-                                        conflict.second.title,
-                                        formatDuration(conflict.overlapMinutes),
-                                        formatTime(maxOf(conflict.first.start, conflict.second.start))
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                            }
-                        }
-                    }
-                    items(state.events, key = { "${it.kind}-${it.refId}" }) { event ->
-                        EventRow(event, inConflict = event in conflictEvents, onClick = {
-                            when (event.kind) {
-                                EventKind.COURSE -> onOpenCourse(event.refId)
-                                EventKind.WORK -> onOpenShift(event.refId)
-                                EventKind.EXAM, EventKind.DEADLINE -> onOpenTask(event.refId)
-                            }
-                        })
+                val onOpenEvent: (ScheduleEvent) -> Unit = { event ->
+                    when (event.kind) {
+                        EventKind.COURSE -> onOpenCourse(event.refId)
+                        EventKind.WORK -> onOpenShift(event.refId)
+                        EventKind.EXAM, EventKind.DEADLINE -> onOpenTask(event.refId)
                     }
                 }
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 96.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (state.conflicts.isNotEmpty()) ConflictsCard(state.conflicts, Modifier.riseIn(0))
+
+                    // Remises du jour : des instants, pas des plages ; elles restent en liste au-dessus de la grille.
+                    val deadlines = state.events.filter { !it.occupiesTime }
+                    if (deadlines.isNotEmpty()) {
+                        Text(stringResource(R.string.planning_deadlines), style = MaterialTheme.typography.titleSmall)
+                        deadlines.forEach { EventRow(it, inConflict = false, onClick = { onOpenEvent(it) }) }
+                    }
+
+                    if (state.events.any { it.occupiesTime }) {
+                        val critical = state.conflicts.filter { it.severity == ConflictSeverity.CRITICAL }
+                            .flatMap { listOf(it.first, it.second) }.filter { it.kind == EventKind.EXAM }.toSet()
+                        DayGrid(state.events, state.conflicts, critical, onOpenEvent)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Une seule carte pour tous les conflits du jour : le plus grave (examen) en premier,
+ * avec l'étiquette « Examen » et le conseil ; les autres sont résumés en une ligne chacun.
+ */
+@Composable
+private fun ConflictsCard(conflicts: List<Conflict>, modifier: Modifier = Modifier) {
+    val colors = PlanoraColors.current
+    val sorted = conflicts.sortedBy { if (it.severity == ConflictSeverity.CRITICAL) 0 else 1 }
+    PlanoraCard(modifier = modifier, containerColor = colors.conflictContainer) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            sorted.forEachIndexed { i, conflict ->
+                val critical = conflict.severity == ConflictSeverity.CRITICAL
+                val text = stringResource(
+                    if (critical) R.string.conflict_critical_detail else R.string.conflict_detail,
+                    conflict.first.title,
+                    conflict.second.title,
+                    formatDuration(conflict.overlapMinutes),
+                    formatTime(maxOf(conflict.first.start, conflict.second.start))
+                )
+                Row(verticalAlignment = Alignment.Top) {
+                    if (critical) {
+                        Text(
+                            stringResource(R.string.kind_exam).uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onConflictIcon,
+                            modifier = Modifier
+                                .padding(top = 1.dp, end = 8.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(colors.conflict)
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    } else {
+                        Icon(Icons.Outlined.WarningAmber, null, tint = colors.conflict, modifier = Modifier.padding(end = 8.dp).size(18.dp))
+                    }
+                    Text(
+                        text,
+                        style = if (i == 0) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+                        fontWeight = if (critical) FontWeight.SemiBold else null,
+                        color = colors.onConflictContainer
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Grille horaire de la journée : une ligne par heure, les blocs placés par [DayLayout].
+ * Les blocs qui se chevauchent sont côte à côte, et la période en conflit est teintée en rouge :
+ * on voit le problème d'un coup d'œil.
+ */
+@Composable
+private fun DayGrid(
+    events: List<ScheduleEvent>,
+    conflicts: List<Conflict>,
+    critical: Set<ScheduleEvent>,
+    onOpen: (ScheduleEvent) -> Unit
+) {
+    val colors = PlanoraColors.current
+    val hours = DayLayout.hourRange(events)
+    val hourHeight = 60.dp
+    val labelWidth = 60.dp
+    val placed = DayLayout.layout(events)
+    val firstMinute = hours.first * 60
+    fun y(time: java.time.LocalTime) = hourHeight * ((TimeMath.minutesOfDay(time) - firstMinute) / 60f)
+
+    BoxWithConstraints(Modifier.fillMaxWidth().height(hourHeight * (hours.last - hours.first) + 12.dp)) {
+        val gridWidth = maxWidth - labelWidth
+        // Lignes des heures
+        hours.forEach { h ->
+            Row(Modifier.offset(y = hourHeight * (h - hours.first)), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    formatTime(java.time.LocalTime.of(h % 24, 0)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier = Modifier.width(labelWidth - 6.dp)
+                )
+                Box(Modifier.weight(1f).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
+            }
+        }
+        // Périodes en conflit, teintées (les périodes qui se touchent sont fusionnées en une seule bande).
+        val bands = conflicts
+            .map { maxOf(it.first.start, it.second.start) to minOf(it.first.end, it.second.end) }
+            .sortedBy { it.first }
+            .fold(mutableListOf<Pair<java.time.LocalTime, java.time.LocalTime>>()) { acc, band ->
+                val last = acc.lastOrNull()
+                if (last != null && band.first <= last.second) acc[acc.lastIndex] = last.first to maxOf(last.second, band.second)
+                else acc += band
+                acc
+            }
+        bands.forEach { (start, end) ->
+            Box(
+                Modifier
+                    .offset(x = labelWidth, y = y(start) + 6.dp)
+                    .size(gridWidth, y(end) - y(start))
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(colors.conflict.copy(alpha = 0.08f))
+            )
+        }
+        // Blocs
+        placed.forEachIndexed { i, p ->
+            val e = p.event
+            val color = e.displayColor()
+            val colWidth = gridWidth / p.columnCount
+            Column(
+                Modifier
+                    .offset(x = labelWidth + colWidth * p.column + 2.dp, y = y(e.start) + 8.dp)
+                    .size(colWidth - 4.dp, (y(e.end) - y(e.start) - 4.dp).coerceAtLeast(24.dp))
+                    .riseIn(i + 1)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .background(color.copy(alpha = 0.22f))
+                    .then(if (e in critical) Modifier.border(2.dp, colors.conflict, RoundedCornerShape(14.dp)) else Modifier)
+                    .clickable { onOpen(e) }
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+            ) {
+                Text(e.title, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(
+                    "${formatTime(e.start)} – ${formatTime(e.end)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    listOf(e.kind.label(), e.subtitle).filter { it.isNotBlank() }.joinToString(" · "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -253,11 +392,11 @@ private fun DayStrip(
             ) {
                 val textColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                 Text(dayName(day.date.dayOfWeek, TextStyle.SHORT), style = MaterialTheme.typography.labelSmall, color = textColor)
-                Text(day.date.dayOfMonth.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = textColor)
+                Text(day.date.dayOfMonth.toString(), style = MaterialTheme.typography.titleLarge, color = textColor)
                 Spacer(Modifier.height(4.dp))
                 val dotColor = when {
-                    day.hasConflict -> ConflictColor
-                    day.isOverloaded -> WorkColor
+                    day.hasConflict -> PlanoraColors.current.conflict
+                    day.isOverloaded -> PlanoraColors.current.work
                     day.eventCount > 0 -> if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
                     else -> Color.Transparent
                 }

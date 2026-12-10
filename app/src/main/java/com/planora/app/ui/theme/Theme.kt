@@ -7,71 +7,86 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val LightColors = lightColorScheme(
-    primary = Violet,
+    primary = Indigo,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFE5DFFF),
-    onPrimaryContainer = VioletDark,
-    secondary = Teal,
+    primaryContainer = IndigoContainer,
+    onPrimaryContainer = IndigoDeep,
+    secondary = Aurora,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFCDF3EE),
-    onSecondaryContainer = Color(0xFF00413C),
-    tertiary = Coral,
+    secondaryContainer = AuroraContainer,
+    onSecondaryContainer = AuroraDeep,
+    tertiary = Apricot,
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFE0CF),
-    onTertiaryContainer = Color(0xFF5A2300),
-    error = ConflictColor,
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF7A0E0E),
-    background = Color(0xFFFBF8FF),
-    surface = Color(0xFFFBF8FF),
+    tertiaryContainer = Color(0xFFFFE6D4),
+    onTertiaryContainer = Color(0xFF6B3410),
+    error = Alert,
+    onError = Color.White,
+    errorContainer = AlertContainer,
+    onErrorContainer = AlertDeep,
+    background = Paper,
+    onBackground = Ink,
+    surface = Paper,
+    onSurface = Ink,
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF5F2FC),
-    surfaceContainer = Color(0xFFEFEBF8),
-    surfaceContainerHigh = Color(0xFFE9E5F3),
-    surfaceVariant = Color(0xFFE5E0F0),
-    onSurfaceVariant = Color(0xFF48455A),
-    outlineVariant = Color(0xFFCAC4DA)
+    surfaceContainerLow = Color.White,
+    surfaceContainer = Color(0xFFF1EFF8),
+    surfaceContainerHigh = Color(0xFFECEAF5),
+    surfaceContainerHighest = Color(0xFFE6E4F0),
+    surfaceVariant = Color(0xFFECEAF5),
+    onSurfaceVariant = InkMuted,
+    outline = Color(0xFFC9C5DC),
+    outlineVariant = Line
 )
 
 private val DarkColors = darkColorScheme(
-    primary = VioletLight,
-    onPrimary = Color(0xFF26188A),
-    primaryContainer = Color(0xFF4133BF),
-    onPrimaryContainer = Color(0xFFE5DFFF),
-    secondary = TealLight,
-    onSecondary = Color(0xFF00382F),
-    secondaryContainer = Color(0xFF005048),
-    onSecondaryContainer = Color(0xFFA6F2E8),
-    tertiary = Color(0xFFFFB68F),
-    onTertiary = Color(0xFF552100),
-    tertiaryContainer = Color(0xFF7A3510),
-    onTertiaryContainer = Color(0xFFFFDBCA),
-    error = Color(0xFFFFB4AB),
-    errorContainer = Color(0xFF8C1D18),
-    onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF13121A),
-    surface = Color(0xFF13121A),
-    surfaceContainerLowest = Color(0xFF0E0D14),
-    surfaceContainerLow = Color(0xFF1B1A23),
-    surfaceContainer = Color(0xFF201E28),
-    surfaceContainerHigh = Color(0xFF2A2833),
-    surfaceVariant = Color(0xFF47454F),
-    onSurfaceVariant = Color(0xFFC9C4D6),
-    outlineVariant = Color(0xFF47454F)
+    primary = IndigoLight,
+    onPrimary = Color(0xFF1A1466),
+    primaryContainer = IndigoNight,
+    onPrimaryContainer = IndigoContainer,
+    secondary = AuroraLight,
+    onSecondary = Color(0xFF062F2A),
+    secondaryContainer = AuroraNight,
+    onSecondaryContainer = Color(0xFFBFF3EA),
+    tertiary = ApricotLight,
+    onTertiary = Color(0xFF4A2205),
+    tertiaryContainer = Color(0xFF4A2E1C),
+    onTertiaryContainer = Color(0xFFFFD3B5),
+    error = AlertLight,
+    onError = Color(0xFF3A0B0B),
+    errorContainer = AlertNight,
+    onErrorContainer = Color(0xFFFFD9D5),
+    background = Night,
+    onBackground = Moon,
+    surface = Night,
+    onSurface = Moon,
+    surfaceContainerLowest = Color(0xFF0B0A14),
+    surfaceContainerLow = NightSurface,
+    surfaceContainer = NightSurface,
+    surfaceContainerHigh = NightSurfaceHigh,
+    surfaceContainerHighest = Color(0xFF2C2A44),
+    surfaceVariant = NightSurfaceHigh,
+    onSurfaceVariant = MoonMuted,
+    outline = Color(0xFF4A4766),
+    outlineVariant = NightLine
 )
 
 private val PlanoraShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp)
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(26.dp)
 )
 
 /**
- * Thème Compose de Planora. Suit automatiquement le mode clair/sombre du téléphone.
+ * Thème Compose de Planora.
+ *
+ * Le mode clair/sombre vient de la configuration Android : le choix « Clair / Sombre / Système »
+ * des Paramètres est appliqué par AppCompat (voir [com.planora.app.PlanoraApplication]),
+ * donc `isSystemInDarkTheme()` reflète déjà ce choix.
  * Les couleurs dynamiques (Material You) sont volontairement désactivées pour garder l'identité de la marque.
  */
 @Composable
@@ -79,10 +94,12 @@ fun PlanoraTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = PlanoraTypography,
-        shapes = PlanoraShapes,
-        content = content
-    )
+    CompositionLocalProvider(PlanoraColors provides if (darkTheme) DarkExtraColors else LightExtraColors) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColors else LightColors,
+            typography = PlanoraTypography,
+            shapes = PlanoraShapes,
+            content = content
+        )
+    }
 }

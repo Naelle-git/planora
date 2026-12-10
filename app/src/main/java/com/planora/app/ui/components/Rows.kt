@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,11 +37,13 @@ import com.planora.app.data.local.entity.CourseEntity
 import com.planora.app.data.local.entity.TaskEntity
 import com.planora.app.domain.EventKind
 import com.planora.app.domain.ScheduleEvent
+import com.planora.app.ui.theme.PlanoraColors
 import java.time.LocalDate
 
 /**
  * Ligne d'un événement du planning : heure, barre de couleur, titre et type.
- * Si l'événement est en conflit, la carte est bordée de rouge et porte une icône d'alerte.
+ * Si l'événement est en conflit, une pastille rouge (annoncée par TalkBack) apparaît à droite ;
+ * le détail du conflit est expliqué dans la carte de conflits au-dessus de la liste.
  */
 @Composable
 fun EventRow(
@@ -49,15 +53,10 @@ fun EventRow(
     modifier: Modifier = Modifier
 ) {
     val color = event.displayColor()
-    PlanoraCard(
-        modifier = modifier,
-        onClick = onClick,
-        containerColor = if (inConflict) MaterialTheme.colorScheme.errorContainer
-        else MaterialTheme.colorScheme.surfaceContainerLow
-    ) {
-        Row(Modifier.height(IntrinsicSize.Min).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    PlanoraCard(modifier = modifier, onClick = onClick) {
+        Row(Modifier.height(IntrinsicSize.Min).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.width(72.dp)) {
-                Text(formatTime(event.start), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Text(formatTime(event.start), style = MaterialTheme.typography.labelLarge)
                 if (event.kind != EventKind.DEADLINE) {
                     Text(
                         formatTime(event.end),
@@ -86,13 +85,16 @@ fun EventRow(
                 )
             }
             if (inConflict) {
-                Icon(
-                    Icons.Outlined.WarningAmber,
-                    contentDescription = stringResource(R.string.cd_conflict),
-                    tint = MaterialTheme.colorScheme.error
+                val description = stringResource(R.string.cd_conflict)
+                Box(
+                    Modifier
+                        .size(10.dp)
+                        .clip(CircleShape)
+                        .background(PlanoraColors.current.conflict)
+                        .semantics { contentDescription = description }
                 )
             } else {
-                Icon(event.kind.icon(), contentDescription = null, tint = color)
+                Icon(event.kind.icon(), contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
             }
         }
     }

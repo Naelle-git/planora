@@ -6,10 +6,14 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+
+/** Apparence choisie : suivre le téléphone, ou forcer le mode clair ou sombre. */
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 /** Préférences de l'utilisateur, avec des valeurs par défaut raisonnables. */
 data class UserSettings(
@@ -22,7 +26,9 @@ data class UserSettings(
     /** Durée d'une pause, en minutes. */
     val breakMinutes: Int = 5,
     /** Au-delà de ce nombre d'heures occupées (cours + travail + examens), la journée est jugée surchargée. */
-    val dailyLoadLimitHours: Int = 10
+    val dailyLoadLimitHours: Int = 10,
+    /** Mode clair, sombre ou automatique (selon le réglage du téléphone). */
+    val themeMode: ThemeMode = ThemeMode.SYSTEM
 )
 
 // Une seule instance de DataStore par fichier, rattachée au Context de l'application.
@@ -41,6 +47,7 @@ class SettingsRepository(private val context: Context) {
         val FOCUS = intPreferencesKey("focus_minutes")
         val BREAK = intPreferencesKey("break_minutes")
         val LOAD_LIMIT = intPreferencesKey("daily_load_limit_hours")
+        val THEME = stringPreferencesKey("theme_mode")
     }
 
     val settings: Flow<UserSettings> = context.dataStore.data.map { prefs ->
@@ -50,7 +57,9 @@ class SettingsRepository(private val context: Context) {
             soundEnabled = prefs[Keys.SOUND] ?: defaults.soundEnabled,
             focusMinutes = prefs[Keys.FOCUS] ?: defaults.focusMinutes,
             breakMinutes = prefs[Keys.BREAK] ?: defaults.breakMinutes,
-            dailyLoadLimitHours = prefs[Keys.LOAD_LIMIT] ?: defaults.dailyLoadLimitHours
+            dailyLoadLimitHours = prefs[Keys.LOAD_LIMIT] ?: defaults.dailyLoadLimitHours,
+            // runCatching : une valeur inconnue (ancienne version, fichier abîmé) revient au mode par défaut.
+            themeMode = prefs[Keys.THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: defaults.themeMode
         )
     }
 
@@ -71,4 +80,7 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setDailyLoadLimitHours(hours: Int) =
         context.dataStore.edit { it[Keys.LOAD_LIMIT] = hours.coerceIn(4, 16) }
+
+    suspend fun setThemeMode(mode: ThemeMode) =
+        context.dataStore.edit { it[Keys.THEME] = mode.name }
 }
