@@ -1,3 +1,8 @@
+/*
+ * Fichier : DayLayoutTest.kt
+ * Type : test unitaire JVM (sans émulateur). Exécution : ./gradlew testDebugUnitTest
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.domain
 
 import com.planora.app.domain.TestData.WEDNESDAY

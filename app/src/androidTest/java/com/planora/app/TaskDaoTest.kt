@@ -1,3 +1,9 @@
+/*
+ * Fichier : TaskDaoTest.kt
+ * Type : test instrumenté (s'exécute sur un émulateur ou un téléphone).
+ * Exécution : ./gradlew connectedDebugAndroidTest (un appareil doit être branché ou lancé).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app
 
 import androidx.room.Room
@@ -22,19 +28,23 @@ import java.time.LocalTime
 /**
  * Test instrumenté (sur émulateur ou téléphone) de la base de données Room.
  * La base est créée en mémoire : elle disparaît après chaque test.
+ * Vérifie les requêtes SQL du TaskDao et les clés étrangères sur une vraie base SQLite.
  */
 @RunWith(AndroidJUnit4::class)
 class TaskDaoTest {
     private lateinit var db: PlanoraDatabase
 
+    /** Avant chaque test : base neuve en mémoire (effacée à la fin, aucun fichier créé). */
     @Before
     fun createDb() {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), PlanoraDatabase::class.java).build()
     }
 
+    /** Après chaque test : fermeture de la base. */
     @After
     fun closeDb() = db.close()
 
+    /** Cycle CRUD complet : insérer, lire, marquer terminée, supprimer. */
     @Test
     fun insererLireTerminerSupprimer() = runTest {
         val dao = db.taskDao()
@@ -48,6 +58,7 @@ class TaskDaoTest {
         assertNull(dao.getById(id))
     }
 
+    /** Clé étrangère SET NULL : supprimer un cours garde ses tâches, avec courseId = null. */
     @Test
     fun supprimerUnCoursConserveSesTaches() = runTest {
         val courseId = db.courseDao().upsert(

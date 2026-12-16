@@ -1,3 +1,8 @@
+/*
+ * Fichier : SettingsRepository.kt
+ * Couche : données (préférences de l'utilisateur, Jetpack DataStore).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.data.prefs
 
 import android.content.Context
@@ -41,6 +46,7 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
  */
 class SettingsRepository(private val context: Context) {
 
+    /** Clés des préférences enregistrées dans le fichier « planora_settings ». */
     private object Keys {
         val REMINDER_LEAD = intPreferencesKey("reminder_lead_hours")
         val SOUND = booleanPreferencesKey("sound_enabled")
@@ -50,6 +56,10 @@ class SettingsRepository(private val context: Context) {
         val THEME = stringPreferencesKey("theme_mode")
     }
 
+    /**
+     * Flux des préférences : émet une nouvelle valeur [UserSettings] à chaque modification.
+     * Une clé absente prend la valeur par défaut.
+     */
     val settings: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         val defaults = UserSettings()
         UserSettings(
@@ -66,21 +76,27 @@ class SettingsRepository(private val context: Context) {
     /** Lecture ponctuelle (utile hors de l'interface, par exemple pour planifier un rappel). */
     suspend fun current(): UserSettings = settings.first()
 
+    /** Délai du rappel avant l'échéance ; borné entre 1 et 72 heures. */
     suspend fun setReminderLeadHours(hours: Int) =
         context.dataStore.edit { it[Keys.REMINDER_LEAD] = hours.coerceIn(1, 72) }
 
+    /** Active ou coupe les sons de l'application. */
     suspend fun setSoundEnabled(enabled: Boolean) =
         context.dataStore.edit { it[Keys.SOUND] = enabled }
 
+    /** Durée d'une séance Focus ; bornée entre 5 et 120 minutes. */
     suspend fun setFocusMinutes(minutes: Int) =
         context.dataStore.edit { it[Keys.FOCUS] = minutes.coerceIn(5, 120) }
 
+    /** Durée d'une pause ; bornée entre 1 et 60 minutes. */
     suspend fun setBreakMinutes(minutes: Int) =
         context.dataStore.edit { it[Keys.BREAK] = minutes.coerceIn(1, 60) }
 
+    /** Limite de charge quotidienne ; bornée entre 4 et 16 heures. */
     suspend fun setDailyLoadLimitHours(hours: Int) =
         context.dataStore.edit { it[Keys.LOAD_LIMIT] = hours.coerceIn(4, 16) }
 
+    /** Enregistre le mode d'apparence (clair, sombre ou automatique) par son nom. */
     suspend fun setThemeMode(mode: ThemeMode) =
         context.dataStore.edit { it[Keys.THEME] = mode.name }
 }

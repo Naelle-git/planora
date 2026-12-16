@@ -74,6 +74,11 @@ Vous avez besoin de trois choses :
 4. Si le téléphone demande d'**autoriser les notifications**, touchez **Autoriser**.
    Planora pourra ainsi vous rappeler vos devoirs.
 
+### Nom d'utilisateur et mot de passe
+
+**Il n'y en a pas.** Planora n'a ni compte, ni serveur, ni base de données à installer.
+La base de données (un fichier SQLite) se crée toute seule dans le téléphone au premier lancement.
+
 ## 6. Utiliser Planora
 
 ### La première fois
@@ -144,11 +149,13 @@ D'autres solutions sont dans le [guide de déploiement](docs/DEPLOIEMENT.md#6-d�
 | `app/` | Le code de l'application (en Kotlin), ses images, ses sons et ses textes en français et en anglais. |
 | `app/src/test/` | Les tests automatiques qui vérifient les calculs (conflits, priorités, progression). |
 | `app/src/androidTest/` | Les tests qui s'exécutent sur un téléphone ou un émulateur. |
-| `gradle/libs.versions.toml` | La liste des bibliothèques à installer, avec leurs versions. Android Studio les télécharge tout seul. |
+| `requirements.txt` | **Le fichier des exigences** : les logiciels à installer et toutes les bibliothèques utilisées, avec leurs versions. |
+| `gradle/libs.versions.toml` | La même liste de bibliothèques, dans le format lu par Gradle. Android Studio les télécharge tout seul. |
 | `build.gradle.kts`, `app/build.gradle.kts`, `settings.gradle.kts` | Les réglages de construction du projet. |
 | `gradlew`, `gradlew.bat`, `gradle/wrapper/` | L'outil qui construit l'application (pas besoin de l'installer séparément). |
 | `docs/` | La documentation technique détaillée (voir ci-dessous). |
 | `docs/screenshots/` | Les captures d'écran de ce guide. |
+| `docs/Planora_Livrable3_Documentation.docx` | Le document technique du livrable 3 (architecture, algorithmes, classes, base de données, déploiement). |
 
 ## 9. Pour aller plus loin (documentation technique)
 

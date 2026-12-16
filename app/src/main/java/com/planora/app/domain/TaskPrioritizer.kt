@@ -1,3 +1,9 @@
+/*
+ * Fichier : TaskPrioritizer.kt
+ * Couche : domaine (logique métier pure, sans Android).
+ * Algorithme clé n° 2 : score de priorité et tri intelligent des tâches.
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.domain
 
 import com.planora.app.data.local.entity.TaskEntity
@@ -16,7 +22,14 @@ import java.time.temporal.ChronoUnit
  */
 object TaskPrioritizer {
 
+    /**
+     * Calcule le score de priorité d'une tâche (plus il est élevé, plus la tâche est pressante).
+     * @param task tâche à évaluer
+     * @param today date du jour
+     * @return score entre 10 (basse priorité, lointaine) et 90 (examen haute priorité en retard)
+     */
     fun score(task: TaskEntity, today: LocalDate): Int {
+        // Nombre de jours entre aujourd'hui et l'échéance (négatif si en retard).
         val daysLeft = ChronoUnit.DAYS.between(today, task.dueDate)
         val urgency = when {
             daysLeft < 0 -> 50
@@ -34,6 +47,7 @@ object TaskPrioritizer {
     /** Tâches non terminées, de la plus importante à la moins importante. */
     fun rank(tasks: List<TaskEntity>, today: LocalDate): List<TaskEntity> =
         tasks.filter { !it.isCompleted }
+            // Tri : score décroissant, puis date limite, puis heure limite.
             .sortedWith(
                 compareByDescending<TaskEntity> { score(it, today) }
                     .thenBy { it.dueDate }

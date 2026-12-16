@@ -1,3 +1,8 @@
+/*
+ * Fichier : ProgressCalculatorTest.kt
+ * Type : test unitaire JVM (sans émulateur). Exécution : ./gradlew testDebugUnitTest
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.domain
 
 import com.planora.app.data.local.entity.FocusSessionEntity
@@ -7,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.ZoneOffset
 
+/** Tests des statistiques de progression (taux de réussite, minutes par jour, série de jours). */
 class ProgressCalculatorTest {
     private val zone = ZoneOffset.UTC
     private fun millis(date: java.time.LocalDate, hour: Int = 10) =

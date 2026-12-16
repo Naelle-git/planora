@@ -1,3 +1,8 @@
+/*
+ * Fichier : PlanoraApplication.kt
+ * Couche : application (initialisation globale).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app
 
 import android.app.Application
@@ -11,9 +16,11 @@ import kotlinx.coroutines.runBlocking
  * Elle prépare le conteneur de dépendances, le canal de notifications et le mode clair/sombre.
  */
 class PlanoraApplication : Application() {
+    /** Conteneur de dépendances partagé par tous les écrans ; lisible partout, modifiable seulement ici. */
     lateinit var container: AppContainer
         private set
 
+    /** Appelée par Android au démarrage du processus, avant toute activité. */
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)

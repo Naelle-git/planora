@@ -1,3 +1,8 @@
+/*
+ * Fichier : Color.kt
+ * Couche : présentation (palette de couleurs de la marque Planora).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.theme
 
 import androidx.compose.runtime.Immutable
@@ -53,23 +58,39 @@ val NightLine = Color(0xFF2E2C45)
  */
 @Immutable
 data class PlanoraExtraColors(
+    /** Couleur des quarts de travail. */
     val work: Color,
+    /** Couleur des examens. */
     val exam: Color,
+    /** Couleur par défaut des cours. */
     val course: Color,
+    /** Couleur des remises de devoirs. */
     val deadline: Color,
+    /** Rouge des conflits. */
     val conflict: Color,
+    /** Couleur de l'icône posée sur le rouge des conflits. */
     val onConflictIcon: Color,
+    /** Fond des cartes de conflit. */
     val conflictContainer: Color,
+    /** Texte sur le fond des cartes de conflit. */
     val onConflictContainer: Color,
+    /** Vert des réussites. */
     val success: Color,
+    /** Couleur de l'icône posée sur le vert. */
     val onSuccessIcon: Color,
+    /** Fond des cartes de réussite. */
     val successContainer: Color,
+    /** Texte sur le fond des cartes de réussite. */
     val onSuccessContainer: Color,
+    /** Fond du bandeau d'accueil. */
     val hero: Color,
+    /** Texte sur le bandeau d'accueil. */
     val onHero: Color,
+    /** Couleur de la « lune » du logo. */
     val moon: Color
 )
 
+/** Couleurs Planora du mode clair. */
 val LightExtraColors = PlanoraExtraColors(
     work = Apricot, exam = Raspberry, course = CourseViolet, deadline = Color(0xFF8A84A3),
     conflict = Alert, onConflictIcon = Color.White, conflictContainer = AlertContainer, onConflictContainer = AlertDeep,
@@ -77,6 +98,7 @@ val LightExtraColors = PlanoraExtraColors(
     hero = Indigo, onHero = Color.White, moon = MoonMint
 )
 
+/** Couleurs Planora du mode sombre. */
 val DarkExtraColors = PlanoraExtraColors(
     work = ApricotLight, exam = RaspberryLight, course = CourseVioletLight, deadline = Color(0xFFB3AECB),
     conflict = AlertLight, onConflictIcon = Color(0xFF3A0B0B), conflictContainer = AlertNight, onConflictContainer = Color(0xFFFFD9D5),

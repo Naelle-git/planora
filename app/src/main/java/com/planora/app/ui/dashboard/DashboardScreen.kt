@@ -1,3 +1,8 @@
+/*
+ * Fichier : DashboardScreen.kt
+ * Couche : présentation (écran Compose « Accueil »).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.dashboard
 
 import androidx.compose.animation.core.Animatable
@@ -98,9 +103,11 @@ fun DashboardScreen(
     onOpenSchedule: () -> Unit,
     viewModel: DashboardViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
+    // collectAsStateWithLifecycle : l'écran observe l'état du ViewModel seulement quand il est visible.
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
+        // Barre du haut : logo Planora et bouton des paramètres.
         topBar = {
             TopAppBar(
                 title = { PlanoraWordmark() },
@@ -111,6 +118,7 @@ fun DashboardScreen(
                 }
             )
         },
+        // Bouton flottant « Nouvelle tâche » (caché tant que l'application est vide).
         floatingActionButton = {
             if (!state.hasNoData) {
                 ExtendedFloatingActionButton(
@@ -121,6 +129,7 @@ fun DashboardScreen(
             }
         }
     ) { padding ->
+        // Trois cas : chargement, application vide (premier lancement) ou tableau de bord complet.
         when {
             state.isLoading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -142,6 +151,7 @@ fun DashboardScreen(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp, 4.dp, 16.dp, 96.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                // Bandeau de salutation ; riseIn(n) fait apparaître les cartes l'une après l'autre.
                 item { Greeting(state, Modifier.riseIn(0)) }
 
                 // Alertes : conflits et journées surchargées.
@@ -149,6 +159,7 @@ fun DashboardScreen(
                     item { AlertsCard(state, onOpenPlanning, Modifier.riseIn(1)) }
                 }
 
+                // Tâche conseillée par l'algorithme de priorité.
                 state.nextTask?.let { task ->
                     item {
                         NextTaskCard(task.title, relativeDue(task.dueDate, state.today), task.priority.label(), Modifier.riseIn(2)) {
@@ -157,6 +168,7 @@ fun DashboardScreen(
                     }
                 }
 
+                // Horaire du jour ; les événements en conflit sont marqués en rouge.
                 item { SectionHeader(stringResource(R.string.dashboard_today), actionLabel = stringResource(R.string.action_see_week), onAction = onOpenPlanning) }
                 if (state.todayEvents.isEmpty()) {
                     item {
@@ -176,6 +188,7 @@ fun DashboardScreen(
                     }
                 }
 
+                // Prochaines échéances, avec une case à cocher.
                 item { SectionHeader(stringResource(R.string.dashboard_upcoming), actionLabel = stringResource(R.string.action_see_all), onAction = onOpenTasks) }
                 if (state.upcomingTasks.isEmpty()) {
                     item {
@@ -196,6 +209,7 @@ fun DashboardScreen(
                     )
                 }
 
+                // Résumé de la progression de la semaine.
                 state.progress?.let { progress ->
                     item { SectionHeader(stringResource(R.string.dashboard_week_progress)) }
                     item { WeekProgressCard(progress.completedThisWeek, progress.dueThisWeek, progress.focusMinutesThisWeek, progress.focusStreakDays) }
@@ -211,6 +225,7 @@ fun DashboardScreen(
  */
 @Composable
 private fun Greeting(state: DashboardUiState, modifier: Modifier = Modifier) {
+    // Salutation selon l'heure : matin, après-midi ou soir.
     val hour = LocalTime.now().hour
     val greeting = stringResource(
         when {
@@ -256,6 +271,7 @@ private fun Greeting(state: DashboardUiState, modifier: Modifier = Modifier) {
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
+            // Anneau de progression affiché seulement s'il y a des tâches cette semaine.
             state.progress?.let { p ->
                 val total = p.dueThisWeek.coerceAtLeast(p.completedThisWeek)
                 if (total > 0) WeekRing(p.completedThisWeek, total, colors.onHero, colors.moon)
@@ -278,6 +294,7 @@ private fun WeekRing(done: Int, total: Int, ink: Color, accent: Color) {
             val stroke = 7.dp.toPx()
             val arc = Size(size.width - stroke, size.height - stroke)
             val tl = Offset(stroke / 2, stroke / 2)
+            // Fond de l'anneau (cercle complet, transparent), puis arc proportionnel à l'avancement.
             drawArc(ink.copy(alpha = 0.2f), 0f, 360f, false, tl, arc, style = Stroke(stroke))
             drawArc(accent, -90f, 360f * animated, false, tl, arc, style = Stroke(stroke, cap = StrokeCap.Round))
         }
@@ -315,6 +332,7 @@ private fun AlertsCard(state: DashboardUiState, onOpenPlanning: () -> Unit, modi
                     )
                 }
             }
+            // Au plus 3 conflits détaillés ; le premier (le plus grave) en plus gros.
             sorted.take(3).forEachIndexed { i, c ->
                 val critical = c.severity == ConflictSeverity.CRITICAL
                 Text(
@@ -330,6 +348,7 @@ private fun AlertsCard(state: DashboardUiState, onOpenPlanning: () -> Unit, modi
                     color = colors.onConflictContainer
                 )
             }
+            // Une ligne par journée surchargée.
             state.overloadedDays.forEach { day ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.EventBusy, contentDescription = null, modifier = Modifier.size(16.dp), tint = colors.onConflictContainer)
@@ -356,6 +375,7 @@ private fun AlertsCard(state: DashboardUiState, onOpenPlanning: () -> Unit, modi
 private fun PulsingAlertIcon() {
     val colors = PlanoraColors.current
     val pulse = remember { Animatable(0f) }
+    // Animation : le halo grandit et s'efface, trois fois de suite.
     LaunchedEffect(Unit) {
         repeat(3) {
             pulse.snapTo(0f)

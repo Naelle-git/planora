@@ -1,3 +1,8 @@
+/*
+ * Fichier : WeeklyPlannerTest.kt
+ * Type : test unitaire JVM (sans émulateur). Exécution : ./gradlew testDebugUnitTest
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.domain
 
 import com.planora.app.data.local.entity.TaskType
@@ -14,6 +19,7 @@ import org.junit.Test
 import java.time.DayOfWeek
 import java.time.LocalDate
 
+/** Tests de la construction du planning hebdomadaire. */
 class WeeklyPlannerTest {
 
     @Test

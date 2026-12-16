@@ -1,3 +1,8 @@
+/*
+ * Fichier : PlanoraApp.kt
+ * Couche : présentation (navigation entre les écrans avec Navigation Compose).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.navigation
 
 import androidx.compose.animation.fadeIn
@@ -39,11 +44,13 @@ import com.planora.app.ui.tasks.TasksScreen
  */
 @Composable
 fun PlanoraApp(navController: NavHostController = rememberNavController()) {
+    // Route de l'écran affiché, pour savoir quel onglet surligner et s'il faut montrer la barre du bas.
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = TopLevelDestination.entries.any { it.route == currentRoute }
 
     Scaffold(
+        // Barre de navigation du bas : un bouton par onglet principal.
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
@@ -64,6 +71,7 @@ fun PlanoraApp(navController: NavHostController = rememberNavController()) {
             }
         }
     ) { innerPadding ->
+        // Graphe de navigation : associe chaque route à son écran.
         NavHost(
             navController = navController,
             startDestination = Routes.DASHBOARD,
@@ -72,6 +80,7 @@ fun PlanoraApp(navController: NavHostController = rememberNavController()) {
             enterTransition = { fadeIn() },
             exitTransition = { fadeOut() }
         ) {
+            // Les écrans reçoivent des fonctions de navigation (lambdas) au lieu du NavController : ils restent indépendants.
             composable(Routes.DASHBOARD) {
                 DashboardScreen(
                     onOpenTask = { navController.navigate(Routes.taskEdit(it)) },
@@ -111,6 +120,7 @@ fun PlanoraApp(navController: NavHostController = rememberNavController()) {
                     onAddShift = { navController.navigate(Routes.shiftEdit()) }
                 )
             }
+            // Écrans de modification : les arguments facultatifs (id, date) sont lus par le ViewModel via SavedStateHandle.
             composable(
                 Routes.TASK_EDIT,
                 arguments = listOf(

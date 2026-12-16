@@ -1,3 +1,8 @@
+/*
+ * Fichier : ReminderWorker.kt
+ * Couche : services Android (travail en arrière-plan).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.reminders
 
 import android.content.Context
@@ -19,15 +24,23 @@ class ReminderWorker(
     params: WorkerParameters
 ) : CoroutineWorker(appContext, params) {
 
+    /**
+     * Exécuté par WorkManager à l'heure prévue.
+     * @return success même si la tâche n'existe plus (rien à réessayer) ; failure si l'id reçu est invalide.
+     */
     override suspend fun doWork(): Result {
+        // Lecture de l'id de la tâche transmis par ReminderScheduler.
         val taskId = inputData.getLong(KEY_TASK_ID, -1L)
         if (taskId <= 0L) return Result.failure()
 
+        // Le Worker n'a pas d'accès direct aux dépôts : on passe par le conteneur de l'application.
         val container = (applicationContext as PlanoraApplication).container
         val task = container.taskRepository.getTask(taskId) ?: return Result.success()
         if (task.isCompleted || !task.reminderEnabled) return Result.success()
 
+        // Date et heure formatées selon la langue du téléphone (ex. « 15 déc. 2026, 23 h 59 »).
         val time = task.dueDateTime.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))
+        // Titre différent pour un examen et pour une autre tâche.
         val titleRes = if (task.type == TaskType.EXAM) R.string.notif_exam_title else R.string.notif_task_title
         NotificationHelper.showReminder(
             context = applicationContext,
@@ -39,6 +52,7 @@ class ReminderWorker(
     }
 
     companion object {
+        /** Clé des données d'entrée qui contient l'id de la tâche. */
         const val KEY_TASK_ID = "task_id"
     }
 }

@@ -1,3 +1,8 @@
+/*
+ * Fichier : AppViewModelProvider.kt
+ * Couche : présentation (fabrique des ViewModels, patron Factory).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui
 
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -24,6 +29,10 @@ import com.planora.app.ui.tasks.TasksViewModel
  * de navigation (ex. l'id de la tâche à modifier).
  */
 object AppViewModelProvider {
+    /**
+     * Fabrique passée à viewModel(factory = ...) dans chaque écran.
+     * Un bloc initializer par ViewModel : Compose choisit celui dont le type correspond.
+     */
     val Factory = viewModelFactory {
         initializer {
             val c = planora().container

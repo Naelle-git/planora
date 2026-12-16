@@ -1,3 +1,8 @@
+/*
+ * Fichier : FocusScreen.kt
+ * Couche : présentation (écran Compose du minuteur Focus).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.focus
 
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -81,6 +86,7 @@ fun FocusScreen(viewModel: FocusViewModel = viewModel(factory = AppViewModelProv
         onDispose { view.keepScreenOn = false }
     }
 
+    // Couleur de l'anneau : indigo pendant la concentration, vert pendant la pause.
     val isFocus = state.phase == FocusPhase.FOCUS
     val ringColor = if (isFocus) MaterialTheme.colorScheme.primary else PlanoraColors.current.success
     val moonColor = PlanoraColors.current.moon
@@ -95,6 +101,7 @@ fun FocusScreen(viewModel: FocusViewModel = viewModel(factory = AppViewModelProv
         label = "breath"
     )
     val glow = if (state.isRunning) breath else 0.4f
+    // L'anneau avance en douceur au lieu de sauter d'une valeur à l'autre.
     val animatedProgress by animateFloatAsState(state.progress, label = "focusProgress")
 
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_focus)) }) }) { padding ->
@@ -110,6 +117,7 @@ fun FocusScreen(viewModel: FocusViewModel = viewModel(factory = AppViewModelProv
             )
             Spacer(Modifier.height(16.dp))
 
+            // Anneau de progression dessiné avec Canvas.
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(280.dp)) {
                 val track = MaterialTheme.colorScheme.surfaceVariant
                 val inner = MaterialTheme.colorScheme.surfaceContainerLow
@@ -127,6 +135,7 @@ fun FocusScreen(viewModel: FocusViewModel = viewModel(factory = AppViewModelProv
                         ),
                         radius = radius + stroke / 2 + margin
                     )
+                    // Disque intérieur, piste grise complète, puis arc de progression qui part du haut (-90 degrés).
                     drawCircle(inner, radius = radius)
                     val arcSize = Size(radius * 2, radius * 2)
                     val topLeft = Offset(center.x - radius, center.y - radius)
@@ -141,6 +150,7 @@ fun FocusScreen(viewModel: FocusViewModel = viewModel(factory = AppViewModelProv
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // Temps restant au format mm:ss.
                     val m = state.remainingSeconds / 60
                     val s = state.remainingSeconds % 60
                     Text("%02d:%02d".format(m, s), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
@@ -153,6 +163,7 @@ fun FocusScreen(viewModel: FocusViewModel = viewModel(factory = AppViewModelProv
             }
 
             Spacer(Modifier.height(24.dp))
+            // Commandes : arrêter, démarrer ou mettre en pause, passer à la phase suivante.
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 FilledTonalIconButton(onClick = viewModel::stop, enabled = state.hasStarted, modifier = Modifier.size(56.dp)) {
                     Icon(Icons.Outlined.Stop, stringResource(R.string.action_stop))

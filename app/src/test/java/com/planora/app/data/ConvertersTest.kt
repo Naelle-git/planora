@@ -1,3 +1,8 @@
+/*
+ * Fichier : ConvertersTest.kt
+ * Type : test unitaire JVM (sans émulateur). Exécution : ./gradlew testDebugUnitTest
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.data
 
 import com.planora.app.data.local.Converters

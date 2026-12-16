@@ -1,3 +1,8 @@
+/*
+ * Fichier : Theme.kt
+ * Couche : présentation (thème Material 3 clair et sombre).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -11,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
+/** Palette Material 3 du mode clair (indigo + aurore). */
 private val LightColors = lightColorScheme(
     primary = Indigo,
     onPrimary = Color.White,
@@ -43,6 +49,7 @@ private val LightColors = lightColorScheme(
     outlineVariant = Line
 )
 
+/** Palette Material 3 du mode sombre (couleurs plus claires sur fond nuit). */
 private val DarkColors = darkColorScheme(
     primary = IndigoLight,
     onPrimary = Color(0xFF1A1466),
@@ -75,6 +82,7 @@ private val DarkColors = darkColorScheme(
     outlineVariant = NightLine
 )
 
+/** Arrondis des coins : petits (puces), moyens (cartes), grands (bandeau d'accueil). */
 private val PlanoraShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(18.dp),

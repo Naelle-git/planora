@@ -1,3 +1,8 @@
+/*
+ * Fichier : SettingsScreen.kt
+ * Couche : présentation (écran Compose « Paramètres »).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.settings
 
 import android.content.Intent
@@ -67,6 +72,7 @@ fun SettingsScreen(
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    /** Vrai pendant l'affichage de la confirmation « Tout effacer ». */
     var confirmReset by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -102,6 +108,7 @@ fun SettingsScreen(
             PlanoraCard {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Outlined.Language, null, tint = MaterialTheme.colorScheme.primary)
+                    // Langue actuelle (« fr », « en » ou vide = langue du téléphone).
                     val current = AppCompatDelegate.getApplicationLocales().toLanguageTags()
                     listOf("" to R.string.language_system, "fr" to R.string.language_french, "en" to R.string.language_english)
                         .forEach { (tag, label) ->
@@ -114,6 +121,7 @@ fun SettingsScreen(
                 }
             }
 
+            // Rappels : délai avant l'échéance (1 h à 48 h).
             SectionHeader(stringResource(R.string.settings_reminders))
             PlanoraCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -127,6 +135,7 @@ fun SettingsScreen(
                             )
                         }
                     }
+                    // Notifications refusées : bouton qui ouvre directement les réglages de notification de Planora.
                     if (!NotificationHelper.canNotify(context)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.Notifications, null, tint = MaterialTheme.colorScheme.error)
@@ -142,6 +151,7 @@ fun SettingsScreen(
                 }
             }
 
+            // Minuteur Focus : durée des séances et des pauses, sons.
             SectionHeader(stringResource(R.string.settings_focus))
             PlanoraCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -151,6 +161,7 @@ fun SettingsScreen(
                 }
             }
 
+            // Planning : limite d'heures occupées avant l'alerte de journée surchargée.
             SectionHeader(stringResource(R.string.settings_planning))
             PlanoraCard {
                 Column(Modifier.padding(16.dp)) {
@@ -162,6 +173,7 @@ fun SettingsScreen(
                 }
             }
 
+            // Données : charger l'exemple ou tout effacer (avec confirmation).
             SectionHeader(stringResource(R.string.settings_data))
             PlanoraCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -177,6 +189,7 @@ fun SettingsScreen(
                 }
             }
 
+            // Numéro de version, lu dans BuildConfig (généré par Gradle).
             Text(
                 stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodySmall,
@@ -206,6 +219,7 @@ private fun SliderSetting(
     onChange: (Int) -> Unit,
     format: @Composable (Int) -> String
 ) {
+    // Valeur affichée pendant le glissement ; remember(value) la remet à jour si la préférence change.
     var current by remember(value) { mutableFloatStateOf(value.toFloat()) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
@@ -220,6 +234,7 @@ private fun SliderSetting(
     )
 }
 
+/** Ligne avec une icône, un libellé et un interrupteur. */
 @Composable
 private fun SwitchRow(icon: ImageVector, label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {

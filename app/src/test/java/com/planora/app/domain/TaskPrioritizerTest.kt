@@ -1,3 +1,8 @@
+/*
+ * Fichier : TaskPrioritizerTest.kt
+ * Type : test unitaire JVM (sans émulateur). Exécution : ./gradlew testDebugUnitTest
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.domain
 
 import com.planora.app.data.local.entity.Priority
@@ -8,6 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/** Tests du score de priorité et du tri intelligent des tâches. */
 class TaskPrioritizerTest {
 
     @Test

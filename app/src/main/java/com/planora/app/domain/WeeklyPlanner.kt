@@ -1,3 +1,9 @@
+/*
+ * Fichier : WeeklyPlanner.kt
+ * Couche : domaine (logique métier pure, sans Android).
+ * Algorithme clé n° 6 : construction du planning hebdomadaire.
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.domain
 
 import com.planora.app.data.local.entity.CourseEntity
@@ -27,16 +33,24 @@ object WeeklyPlanner {
     /** Les 7 dates de la semaine qui commence à [monday]. */
     fun weekDays(monday: LocalDate): List<LocalDate> = (0L..6L).map { monday.plusDays(it) }
 
-    /** Événements d'une seule journée, triés par heure. */
+    /**
+     * Événements d'une seule journée, triés par heure.
+     * @param day date de la journée
+     * @param courses tous les cours
+     * @param shifts tous les quarts de travail
+     * @param tasks toutes les tâches
+     */
     fun eventsForDay(
         day: LocalDate,
         courses: List<CourseEntity>,
         shifts: List<WorkShiftEntity>,
         tasks: List<TaskEntity>
     ): List<ScheduleEvent> {
+        // Table id vers cours, pour retrouver en O(1) le cours rattaché à une tâche.
         val courseById = courses.associateBy { it.id }
         val events = mutableListOf<ScheduleEvent>()
 
+        // Étape 1 : cours dont le jour de semaine correspond.
         courses.filter { it.dayOfWeek == day.dayOfWeek }.forEach { course ->
             events += ScheduleEvent(
                 kind = EventKind.COURSE,
@@ -51,6 +65,7 @@ object WeeklyPlanner {
             )
         }
 
+        // Étape 2 : quarts ponctuels ou hebdomadaires qui ont lieu ce jour-là.
         shifts.filter { it.occursOn(day) }.forEach { shift ->
             events += ScheduleEvent(
                 kind = EventKind.WORK,
@@ -63,6 +78,7 @@ object WeeklyPlanner {
             )
         }
 
+        // Étape 3 : tâches non terminées dues ce jour-là (examen = plage horaire, autre = instant).
         tasks.filter { it.dueDate == day && !it.isCompleted }.forEach { task ->
             val course = task.courseId?.let(courseById::get)
             val isExam = task.type == TaskType.EXAM
@@ -79,6 +95,7 @@ object WeeklyPlanner {
             )
         }
 
+        // Étape 4 : tri par heure de début, puis par heure de fin.
         return events.sortedWith(compareBy({ it.start }, { it.end }))
     }
 

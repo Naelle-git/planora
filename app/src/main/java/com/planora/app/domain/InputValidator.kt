@@ -1,3 +1,9 @@
+/*
+ * Fichier : InputValidator.kt
+ * Couche : domaine (programmation sécurisée : validation des saisies).
+ * Algorithme clé n° 5 : validation et nettoyage des entrées.
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.domain
 
 import java.time.LocalTime
@@ -7,8 +13,11 @@ import java.time.LocalTime
  * Toute donnée est vérifiée AVANT d'être enregistrée dans la base de données.
  */
 object InputValidator {
+    /** Longueur maximale d'un titre (tâche, cours, employeur). */
     const val MAX_TITLE_LENGTH = 80
+    /** Longueur maximale d'un texte libre (description, notes). */
     const val MAX_TEXT_LENGTH = 500
+    /** Longueur maximale d'un champ court (code de cours, local, poste). */
     const val MAX_SHORT_LENGTH = 40
 
     /** Erreurs possibles, traduites en messages par l'interface. */

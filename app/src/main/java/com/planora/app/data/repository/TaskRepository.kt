@@ -1,3 +1,8 @@
+/*
+ * Fichier : TaskRepository.kt
+ * Couche : données (dépôt / Repository).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.data.repository
 
 import com.planora.app.data.local.dao.TaskDao
@@ -19,8 +24,10 @@ class TaskRepository(
     private val reminderScheduler: ReminderScheduler,
     private val imageStorage: ImageStorage
 ) {
+    /** Flux de toutes les tâches, triées par échéance. */
     val tasks: Flow<List<TaskEntity>> = taskDao.observeAll()
 
+    /** Lit une tâche par son id (écran de modification). */
     suspend fun getTask(id: Long): TaskEntity? = taskDao.getById(id)
 
     /** Enregistre la tâche puis planifie son rappel. Retourne l'id de la tâche. */
@@ -42,6 +49,7 @@ class TaskRepository(
         }
     }
 
+    /** Supprime la tâche : annule d'abord son rappel, efface sa photo, puis retire la ligne de la base. */
     suspend fun deleteTask(task: TaskEntity) {
         reminderScheduler.cancel(task.id)
         task.imagePath?.let { imageStorage.delete(it) }

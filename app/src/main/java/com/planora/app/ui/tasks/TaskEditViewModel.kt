@@ -1,3 +1,8 @@
+/*
+ * Fichier : TaskEditViewModel.kt
+ * Couche : présentation (ViewModel du formulaire de tâche).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.tasks
 
 import android.net.Uri
@@ -53,30 +58,41 @@ class TaskEditViewModel(
     private val imageStorage: ImageStorage
 ) : ViewModel() {
 
+    /** Id reçu dans la route (0 = nouvelle tâche). */
     private val taskId: Long = savedStateHandle[Routes.ARG_ID] ?: 0L
+    /** Vrai pour un ajout. */
     val isNew: Boolean = taskId == 0L
 
+    /** Formulaire observé par l'écran. */
     var form by mutableStateOf(TaskForm())
         private set
+    /** Erreur du titre. */
     var titleError by mutableStateOf<InputValidator.Error?>(null)
         private set
+    /** Erreur de la durée. */
     var durationError by mutableStateOf<InputValidator.Error?>(null)
         private set
+    /** Vrai si le fichier choisi n'est pas une image valide. */
     var imageError by mutableStateOf(false)
         private set
+    /** Vrai pendant l'import d'une photo (affiche un indicateur de chargement). */
     var isImporting by mutableStateOf(false)
         private set
     /** Passe à vrai quand l'écran doit se fermer (enregistrement ou suppression terminés). */
     var isFinished by mutableStateOf(false)
         private set
 
+    /** Tâche d'origine (null pour un ajout). */
     private var original: TaskEntity? = null
+    /** Quarts de travail, chargés une fois pour l'avertissement de conflit d'examen. */
     private var shifts: List<WorkShiftEntity> = emptyList()
 
+    /** Cours proposés dans la liste déroulante « Cours ». */
     val courses: StateFlow<List<CourseEntity>> =
         scheduleRepository.courses.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
+        // Date proposée par le planning, puis chargement des quarts et de la tâche existante.
         val requestedDate: Long = savedStateHandle[Routes.ARG_DATE] ?: -1L
         if (requestedDate >= 0) form = form.copy(dueDate = LocalDate.ofEpochDay(requestedDate))
         viewModelScope.launch {
@@ -101,6 +117,7 @@ class TaskEditViewModel(
         }
     }
 
+    /** Applique [transform] au formulaire. */
     fun update(transform: (TaskForm) -> TaskForm) {
         form = transform(form)
         // Les erreurs disparaissent dès que l'utilisateur corrige le champ.
@@ -123,12 +140,14 @@ class TaskEditViewModel(
      */
     fun examShiftConflicts(): List<WorkShiftEntity> {
         if (form.type != TaskType.EXAM) return emptyList()
+        // Fin de l'examen = début + durée, plafonnée à 23 h 59.
         val minutes = form.durationText.toIntOrNull() ?: return emptyList()
         val endMin = (TimeMath.minutesOfDay(form.dueTime) + minutes).coerceAtMost(23 * 60 + 59)
         val end = LocalTime.of(endMin / 60, endMin % 60)
         return shifts.filter { it.occursOn(form.dueDate) && TimeMath.overlaps(form.dueTime, end, it.startTime, it.endTime) }
     }
 
+    /** Importe la photo [uri] (copie privée et réduite) sur un fil d'arrière-plan. */
     fun attachImage(uri: Uri) {
         viewModelScope.launch {
             isImporting = true
@@ -145,17 +164,20 @@ class TaskEditViewModel(
         }
     }
 
+    /** Retire la photo du formulaire (et efface la copie si elle n'était pas encore enregistrée). */
     fun removeImage() {
         form.imagePath?.takeIf { it != original?.imagePath }?.let { viewModelScope.launch { imageStorage.delete(it) } }
         form = form.copy(imagePath = null)
     }
 
+    /** Valide le formulaire, nettoie les textes puis enregistre la tâche (et son rappel). */
     fun save() {
         titleError = InputValidator.validateRequired(form.title)
         val duration = form.durationText.toIntOrNull()
         durationError = InputValidator.validateDuration(duration)
         if (titleError != null || durationError != null || duration == null) return
 
+        // On part de la tâche d'origine pour garder id, état terminé et date de création.
         val base = original ?: TaskEntity(title = "", dueDate = form.dueDate)
         val task = base.copy(
             title = InputValidator.sanitize(form.title, InputValidator.MAX_TITLE_LENGTH),
@@ -177,6 +199,7 @@ class TaskEditViewModel(
         }
     }
 
+    /** Supprime la tâche ouverte, son rappel et sa photo. */
     fun delete() {
         val task = original ?: return
         viewModelScope.launch {
@@ -191,5 +214,6 @@ class TaskEditViewModel(
         form.imagePath?.takeIf { it != original?.imagePath }?.let { viewModelScope.launch { imageStorage.delete(it) } }
     }
 
+    /** Charge la miniature de la photo pour l'aperçu. */
     suspend fun loadThumbnail(path: String) = imageStorage.loadThumbnail(path)
 }

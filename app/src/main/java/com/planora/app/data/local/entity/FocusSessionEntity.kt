@@ -1,3 +1,8 @@
+/*
+ * Fichier : FocusSessionEntity.kt
+ * Couche : données (entité Room = une ligne de la table « focus_sessions »).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.data.local.entity
 
 import androidx.room.Entity
@@ -17,6 +22,7 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "focus_sessions",
     foreignKeys = [
+        // Clé étrangère vers tasks.id : si la tâche est supprimée, la séance est conservée (taskId devient null).
         ForeignKey(
             entity = TaskEntity::class,
             parentColumns = ["id"],
@@ -24,6 +30,7 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.SET_NULL
         )
     ],
+    // Index sur taskId : accélère les jointures et la vérification de la clé étrangère.
     indices = [Index("taskId")]
 )
 data class FocusSessionEntity(
