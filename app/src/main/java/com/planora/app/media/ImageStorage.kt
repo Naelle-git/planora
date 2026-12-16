@@ -1,3 +1,8 @@
+/*
+ * Fichier : ImageStorage.kt
+ * Couche : services Android (images, programmation sécurisée).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.media
 
 import android.content.Context
@@ -20,6 +25,7 @@ import java.util.UUID
  */
 class ImageStorage(private val context: Context) {
 
+    /** Dossier privé « files/images » ; créé au besoin. */
     private val imageDir: File get() = File(context.filesDir, "images").apply { mkdirs() }
 
     /**
@@ -27,6 +33,7 @@ class ImageStorage(private val context: Context) {
      * @return le chemin du fichier créé, ou `null` si le fichier n'est pas une image valide.
      */
     suspend fun importImage(uri: Uri): String? = withContext(Dispatchers.IO) {
+        // Vérification du type MIME : seules les images sont acceptées.
         val resolver = context.contentResolver
         val mime = resolver.getType(uri) ?: return@withContext null
         if (!mime.startsWith("image/")) return@withContext null
@@ -43,8 +50,10 @@ class ImageStorage(private val context: Context) {
         val bitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
             ?: return@withContext null
 
+        // Nom aléatoire (UUID) : impossible de deviner ou d'écraser un autre fichier.
         val file = File(imageDir, "task_${UUID.randomUUID()}.jpg")
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+        // Libère tout de suite la mémoire de l'image décodée.
         bitmap.recycle()
         file.absolutePath
     }
@@ -52,6 +61,7 @@ class ImageStorage(private val context: Context) {
     /** Charge une miniature de l'image (sur un fil d'arrière-plan). */
     suspend fun loadThumbnail(path: String, maxSize: Int = 800): Bitmap? = withContext(Dispatchers.IO) {
         val file = safeFile(path) ?: return@withContext null
+        // Lecture des dimensions seulement, puis décodage réduit.
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.absolutePath, bounds)
         val options = BitmapFactory.Options().apply {
@@ -77,12 +87,15 @@ class ImageStorage(private val context: Context) {
     }
 
     companion object {
+        /** Plus grand côté autorisé pour une image enregistrée, en pixels. */
         private const val MAX_DIMENSION = 1600
+        /** Qualité JPEG (0 à 100) : bon compromis entre netteté et taille du fichier. */
         private const val JPEG_QUALITY = 85
 
         /** Plus grande puissance de 2 qui garde l'image au-dessus de [maxSize] pixels (algorithme d'Android). */
         fun sampleSizeFor(width: Int, height: Int, maxSize: Int): Int {
             var sample = 1
+            // On double l'échantillonnage tant que l'image réduite reste plus grande que la limite.
             while (width / (sample * 2) >= maxSize || height / (sample * 2) >= maxSize) {
                 sample *= 2
             }

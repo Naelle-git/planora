@@ -1,3 +1,8 @@
+/*
+ * Fichier : CourseEntity.kt
+ * Couche : données (entité Room = une ligne de la table « courses »).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.data.local.entity
 
 import androidx.room.Entity
@@ -24,6 +29,7 @@ import java.time.LocalTime
  */
 @Entity(tableName = "courses")
 data class CourseEntity(
+    // Clé primaire : 0 signifie « nouveau cours », SQLite attribue alors le prochain numéro.
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val code: String = "",

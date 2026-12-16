@@ -1,3 +1,8 @@
+/*
+ * Fichier : Brand.kt
+ * Couche : présentation (logo, nom de l'application et animation d'apparition).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.components
 
 import androidx.compose.animation.core.Animatable

@@ -1,3 +1,8 @@
+/*
+ * Fichier : CourseEditViewModel.kt
+ * Couche : présentation (ViewModel du formulaire de cours).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.schedule
 
 import androidx.compose.runtime.getValue
@@ -15,6 +20,7 @@ import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalTime
 
+/** Contenu du formulaire de cours, avec des valeurs par défaut pour un nouveau cours. */
 data class CourseForm(
     val name: String = "",
     val code: String = "",
@@ -31,21 +37,29 @@ class CourseEditViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: ScheduleRepository
 ) : ViewModel() {
+    /** Id reçu dans la route de navigation (0 = nouveau cours). */
     private val courseId: Long = savedStateHandle[Routes.ARG_ID] ?: 0L
+    /** Vrai pour un ajout, faux pour une modification. */
     val isNew = courseId == 0L
 
+    /** Formulaire en cours ; mutableStateOf provoque la recomposition de l'écran à chaque changement. */
     var form by mutableStateOf(CourseForm())
         private set
+    /** Erreur du champ « nom » (null si valide). */
     var nameError by mutableStateOf<InputValidator.Error?>(null)
         private set
+    /** Erreur des heures (fin avant début). */
     var timeError by mutableStateOf<InputValidator.Error?>(null)
         private set
+    /** Passe à vrai quand l'écran doit se fermer. */
     var isFinished by mutableStateOf(false)
         private set
 
+    /** Cours tel qu'il était dans la base (null pour un nouveau cours). */
     private var original: CourseEntity? = null
 
     init {
+        // Modification : on charge le cours existant dans le formulaire.
         if (!isNew) viewModelScope.launch {
             repository.getCourse(courseId)?.let { c ->
                 original = c
@@ -54,12 +68,14 @@ class CourseEditViewModel(
         }
     }
 
+    /** Applique la modification [transform] au formulaire et revalide en direct. */
     fun update(transform: (CourseForm) -> CourseForm) {
         form = transform(form)
         if (nameError != null) nameError = InputValidator.validateRequired(form.name)
         timeError = InputValidator.validateTimeRange(form.startTime, form.endTime)
     }
 
+    /** Valide, nettoie les textes (InputValidator.sanitize) puis enregistre le cours. */
     fun save() {
         nameError = InputValidator.validateRequired(form.name)
         timeError = InputValidator.validateTimeRange(form.startTime, form.endTime)
@@ -81,6 +97,7 @@ class CourseEditViewModel(
         }
     }
 
+    /** Supprime le cours ouvert (les tâches liées sont conservées, sans cours). */
     fun delete() {
         val course = original ?: return
         viewModelScope.launch {

@@ -1,3 +1,8 @@
+/*
+ * Fichier : Enums.kt
+ * Couche : données (énumérations stockées par leur nom dans la base).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.data.local.entity
 
 /**
@@ -24,7 +29,10 @@ enum class TaskType {
  * @property weight poids numérique utilisé par l'algorithme de tri intelligent.
  */
 enum class Priority(val weight: Int) {
+    /** Priorité faible (poids 1). */
     LOW(1),
+    /** Priorité moyenne (poids 2), valeur par défaut. */
     MEDIUM(2),
+    /** Priorité haute (poids 3). */
     HIGH(3)
 }

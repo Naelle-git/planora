@@ -1,3 +1,8 @@
+/*
+ * Fichier : Pickers.kt
+ * Couche : présentation (champs de date, d'heure et choix de couleur).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.components
 
 import android.text.format.DateFormat

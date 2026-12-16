@@ -1,3 +1,8 @@
+/*
+ * Fichier : ThemeMode.kt
+ * Couche : présentation (thème).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.theme
 
 import androidx.appcompat.app.AppCompatDelegate

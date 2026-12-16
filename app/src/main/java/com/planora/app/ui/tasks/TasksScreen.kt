@@ -1,3 +1,8 @@
+/*
+ * Fichier : TasksScreen.kt
+ * Couche : présentation (écran Compose « Tâches »).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.tasks
 
 import androidx.compose.foundation.layout.Arrangement
@@ -63,13 +68,16 @@ fun TasksScreen(
     viewModel: TasksViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Hôte des messages temporaires (« Tâche supprimée - Annuler ») et portée de coroutine de l'écran.
     val snackbarHost = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var sortMenuOpen by remember { mutableStateOf(false) }
     var searchOpen by remember { mutableStateOf(false) }
+    // Textes lus ici car stringResource ne peut être appelé que dans une fonction @Composable.
     val deletedMessage = stringResource(R.string.task_deleted)
     val undoLabel = stringResource(R.string.action_undo)
 
+    /** Supprime la tâche puis affiche un message avec le bouton « Annuler » pendant quelques secondes. */
     fun deleteWithUndo(task: TaskEntity) {
         viewModel.delete(task)
         scope.launch {
@@ -83,9 +91,11 @@ fun TasksScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.nav_tasks)) },
                 actions = {
+                    // Bouton loupe : ouvre ou ferme la barre de recherche (fermer efface la recherche).
                     IconButton(onClick = { searchOpen = !searchOpen; if (!searchOpen) viewModel.setQuery("") }) {
                         Icon(if (searchOpen) Icons.Outlined.Close else Icons.Outlined.Search, stringResource(R.string.action_search))
                     }
+                    // Bouton de tri et son menu : tri intelligent ou par date limite.
                     IconButton(onClick = { sortMenuOpen = true }) {
                         Icon(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.action_sort))
                     }
@@ -109,6 +119,7 @@ fun TasksScreen(
         }
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
+            // Barre de recherche, visible seulement si elle est ouverte.
             if (searchOpen) {
                 OutlinedTextField(
                     value = state.query,
@@ -119,6 +130,7 @@ fun TasksScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                 )
             }
+            // Pastilles de filtre : À faire, Terminées, Toutes.
             Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TaskFilter.entries.forEach { filter ->
                     FilterChip(
@@ -134,6 +146,7 @@ fun TasksScreen(
                     )
                 }
             }
+            // Liste vide : message différent si l'application n'a aucune tâche ou si le filtre n'en montre aucune.
             if (state.tasks.isEmpty()) {
                 EmptyState(
                     imageRes = R.drawable.ill_empty_tasks,
@@ -143,6 +156,7 @@ fun TasksScreen(
                     onAction = if (state.totalCount == 0) onAddTask else null
                 )
             } else {
+                // LazyColumn ne dessine que les lignes visibles ; key permet d'animer correctement les suppressions.
                 LazyColumn(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -170,7 +184,7 @@ private fun SwipeToDeleteTask(task: TaskEntity, onDelete: () -> Unit, content: @
     val dismissState = rememberSwipeToDismissBoxState()
     SwipeToDismissBox(
         state = dismissState,
-        enableDismissFromStartToEnd = false,
+        enableDismissFromStartToEnd = false,  // balayage vers la gauche seulement
         onDismiss = { if (it == SwipeToDismissBoxValue.EndToStart) onDelete() },
         backgroundContent = {
             Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {

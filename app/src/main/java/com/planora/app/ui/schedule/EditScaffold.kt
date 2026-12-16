@@ -1,3 +1,8 @@
+/*
+ * Fichier : EditScaffold.kt
+ * Couche : présentation (gabarit Compose réutilisable des formulaires).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.schedule
 
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +47,7 @@ fun EditScaffold(
     onDelete: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    /** Vrai pendant l'affichage de la boîte de confirmation de suppression. */
     var confirmDelete by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
@@ -54,6 +60,7 @@ fun EditScaffold(
             )
         }
     ) { padding ->
+        // Contenu du formulaire fourni par l'écran appelant (paramètre content).
         Column(
             Modifier.padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),

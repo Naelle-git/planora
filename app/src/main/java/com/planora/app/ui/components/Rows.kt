@@ -1,3 +1,8 @@
+/*
+ * Fichier : Rows.kt
+ * Couche : présentation (lignes de liste réutilisables : événement du planning, tâche).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.components
 
 import androidx.compose.foundation.background

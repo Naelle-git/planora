@@ -1,3 +1,8 @@
+/*
+ * Fichier : ShiftEditScreen.kt
+ * Couche : présentation (écran Compose du formulaire de quart de travail).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.schedule
 
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +45,7 @@ fun ShiftEditScreen(
     viewModel: ShiftEditViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val form = viewModel.form
+    // Ferme l'écran dès que l'enregistrement ou la suppression est terminé.
     LaunchedEffect(viewModel.isFinished) { if (viewModel.isFinished) onDone() }
 
     EditScaffold(
@@ -50,6 +56,7 @@ fun ShiftEditScreen(
         onBack = onDone,
         onDelete = viewModel::delete
     ) {
+        // Employeur (obligatoire) et poste.
         OutlinedTextField(
             value = form.employer,
             onValueChange = { v -> viewModel.update { it.copy(employer = v.take(InputValidator.MAX_SHORT_LENGTH)) } },
@@ -66,6 +73,7 @@ fun ShiftEditScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
+        // Date, heure de début et heure de fin.
         DateField(stringResource(R.string.field_date), form.date, { d -> viewModel.update { it.copy(date = d) } }, Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TimeField(stringResource(R.string.field_start), form.startTime, { t -> viewModel.update { it.copy(startTime = t) } }, Modifier.weight(1f))
@@ -74,6 +82,7 @@ fun ShiftEditScreen(
                 isError = viewModel.timeError != null, supportingText = viewModel.timeError.message()
             )
         }
+        // Interrupteur « Chaque semaine ».
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Repeat, null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.size(12.dp))
@@ -88,6 +97,7 @@ fun ShiftEditScreen(
             Switch(checked = form.repeatsWeekly, onCheckedChange = { c -> viewModel.update { it.copy(repeatsWeekly = c) } })
         }
 
+        // Alerte en direct : examens qui tomberaient pendant ce quart (8 semaines à l'avance).
         val conflicts = viewModel.conflictingExams()
         if (conflicts.isNotEmpty()) {
             PlanoraCard(containerColor = MaterialTheme.colorScheme.errorContainer) {

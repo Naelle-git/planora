@@ -1,3 +1,8 @@
+/*
+ * Fichier : SoundPlayer.kt
+ * Couche : services Android (sons, multimédia).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.media
 
 import android.content.Context
@@ -17,6 +22,7 @@ class SoundPlayer(context: Context) {
     /** Les sons disponibles. */
     enum class Sound { FOCUS_DONE, BREAK_DONE, TASK_DONE }
 
+    // Au plus 2 sons simultanés, classés comme sons de notification.
     private val soundPool: SoundPool = SoundPool.Builder()
         .setMaxStreams(2)
         .setAudioAttributes(
@@ -34,10 +40,12 @@ class SoundPlayer(context: Context) {
         Sound.TASK_DONE to soundPool.load(context, R.raw.task_done, 1)
     )
 
+    /** Joue [sound] immédiatement (volume gauche et droit 100 %, sans répétition, vitesse normale). */
     fun play(sound: Sound) {
         val id = soundIds[sound] ?: return
         soundPool.play(id, 1f, 1f, 1, 0, 1f)
     }
 
+    /** Libère la mémoire occupée par les sons. */
     fun release() = soundPool.release()
 }

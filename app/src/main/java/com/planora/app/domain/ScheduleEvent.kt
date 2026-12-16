@@ -1,9 +1,14 @@
+/*
+ * Fichier : ScheduleEvent.kt
+ * Couche : domaine (modèle commun du planning et calculs sur les heures).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.domain
 
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** Nature d'un événement affiché dans le planning. */
+/** Nature d'un événement affiché dans le planning : cours, travail, examen ou remise de devoir. */
 enum class EventKind { COURSE, WORK, EXAM, DEADLINE }
 
 /**
@@ -34,8 +39,10 @@ data class ScheduleEvent(
 
 /** Petites fonctions de calcul sur les heures, réutilisées par les algorithmes. */
 object TimeMath {
+    /** Convertit une heure en minutes depuis minuit (ex. 9 h 15 donne 555). */
     fun minutesOfDay(time: LocalTime): Int = time.hour * 60 + time.minute
 
+    /** Minutes entre [start] et [end] ; jamais négatif (0 si la fin précède le début). */
     fun minutesBetween(start: LocalTime, end: LocalTime): Int =
         (minutesOfDay(end) - minutesOfDay(start)).coerceAtLeast(0)
 

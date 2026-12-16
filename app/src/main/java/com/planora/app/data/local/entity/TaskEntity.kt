@@ -1,3 +1,8 @@
+/*
+ * Fichier : TaskEntity.kt
+ * Couche : données (entité Room = une ligne de la table « tasks »).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.data.local.entity
 
 import androidx.room.Entity
@@ -38,6 +43,7 @@ import java.time.LocalTime
             onDelete = ForeignKey.SET_NULL
         )
     ],
+    // Index sur courseId (clé étrangère) et sur dueDate (tri par échéance).
     indices = [Index("courseId"), Index("dueDate")]
 )
 data class TaskEntity(
@@ -62,6 +68,7 @@ data class TaskEntity(
     /** Heure de fin d'un examen (début + durée), bornée à 23 h 59. */
     val endTime: LocalTime
         get() {
+            // Conversion en minutes depuis minuit, ajout de la durée, puis plafond à 23 h 59 (pas de passage au lendemain).
             val endMinutes = (dueTime.toSecondOfDay() / 60 + durationMinutes).coerceAtMost(23 * 60 + 59)
             return LocalTime.of(endMinutes / 60, endMinutes % 60)
         }

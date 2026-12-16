@@ -1,3 +1,9 @@
+/*
+ * Fichier : ProgressCalculator.kt
+ * Couche : domaine (logique métier pure, sans Android).
+ * Algorithme clé n° 3 : calcul des statistiques de progression.
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.domain
 
 import com.planora.app.data.local.entity.FocusSessionEntity
@@ -6,7 +12,15 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Résumé chiffré de la progression de l'étudiant. */
+/**
+ * Résumé chiffré de la progression de l'étudiant.
+ * @property totalTasks nombre total de tâches
+ * @property completedTasks tâches terminées
+ * @property overdueTasks tâches non terminées dont l'échéance est passée
+ * @property completedThisWeek tâches terminées pendant la semaine courante
+ * @property dueThisWeek tâches dont l'échéance tombe dans la semaine courante
+ * @property focusMinutesThisWeek minutes étudiées avec le minuteur cette semaine
+ */
 data class ProgressSummary(
     val totalTasks: Int,
     val completedTasks: Int,
@@ -30,17 +44,27 @@ data class ProgressSummary(
  */
 object ProgressCalculator {
 
+    /**
+     * Calcule toutes les statistiques en un seul passage sur les données.
+     * @param tasks toutes les tâches
+     * @param sessions toutes les séances Focus
+     * @param today date de référence (passée en paramètre pour faciliter les tests)
+     * @param zone fuseau horaire servant à convertir les millisecondes en dates
+     */
     fun summarize(
         tasks: List<TaskEntity>,
         sessions: List<FocusSessionEntity>,
         today: LocalDate,
         zone: ZoneId = ZoneId.systemDefault()
     ): ProgressSummary {
+        // Bornes de la semaine courante (lundi à dimanche inclus).
         val monday = WeeklyPlanner.weekStart(today)
         val sunday = monday.plusDays(6)
+        // Fonctions d'extension locales : « est dans la semaine » et « millisecondes vers date ».
         fun LocalDate.inWeek() = !isBefore(monday) && !isAfter(sunday)
         fun Long.toDate(): LocalDate = Instant.ofEpochMilli(this).atZone(zone).toLocalDate()
 
+        // Cumul des minutes d'étude par jour : case 0 = lundi, case 6 = dimanche.
         val byDay = IntArray(7)
         sessions.forEach { session ->
             val date = session.startedAtMillis.toDate()
@@ -64,8 +88,10 @@ object ProgressCalculator {
      * (la journée n'est pas terminée).
      */
     fun streak(studyDays: Set<LocalDate>, today: LocalDate): Int {
+        // Point de départ : aujourd'hui si on a étudié, sinon hier.
         var day = if (today in studyDays) today else today.minusDays(1)
         var count = 0
+        // On recule d'un jour tant que le jour précédent contient aussi de l'étude.
         while (day in studyDays) {
             count++
             day = day.minusDays(1)

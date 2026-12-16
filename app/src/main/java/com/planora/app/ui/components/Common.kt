@@ -1,3 +1,8 @@
+/*
+ * Fichier : Common.kt
+ * Couche : présentation (composants Compose réutilisables : cartes, badges, états vides, dialogues).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.components
 
 import androidx.annotation.DrawableRes

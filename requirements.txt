@@ -1,0 +1,75 @@
+# =====================================================================
+#  Planora : fichier des exigences (requirements)
+#  Auteure : Naelle Mbapte, projet final 420-DA4-AS, automne 2026
+# ---------------------------------------------------------------------
+#  Planora est une application Android en Kotlin. On n'installe PAS ces
+#  paquets à la main (pas de « pip install ») : Gradle les télécharge tout
+#  seul depuis Google Maven et Maven Central à la première synchronisation
+#  du projet dans Android Studio (ou avec « ./gradlew assembleDebug »).
+#
+#  Source officielle des versions : gradle/libs.versions.toml
+#  Format de chaque ligne : groupe:nom == version   # rôle dans l'application
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# 1. Logiciels à installer sur l'ordinateur
+# ---------------------------------------------------------------------
+Android Studio            >= 2025.1.3 (Narwhal 3) ou plus récent # environnement de développement (gratuit)
+JDK                       >= 17                                 # inclus dans Android Studio (JetBrains Runtime)
+Android SDK Platform      == 36 (Android 16)                    # compileSdk / targetSdk ; installé par Android Studio
+Android SDK Build-Tools   >= 36.0.0                             # installé par Android Studio
+Gradle (wrapper)          == 8.14.3                             # fourni avec le projet (gradlew / gradlew.bat)
+Appareil d'exécution      >= Android 8.0 (API 26)               # émulateur (Device Manager) ou téléphone
+
+# ---------------------------------------------------------------------
+# 2. Plugins Gradle
+# ---------------------------------------------------------------------
+com.android.application                  == 8.13.2   # Android Gradle Plugin (AGP)
+org.jetbrains.kotlin.android             == 2.2.21   # compilateur Kotlin
+org.jetbrains.kotlin.plugin.compose      == 2.2.21   # compilateur Jetpack Compose
+com.google.devtools.ksp                  == 2.3.4    # génération de code pour Room
+
+# ---------------------------------------------------------------------
+# 3. Bibliothèques de l'application (implementation)
+# ---------------------------------------------------------------------
+androidx.core:core-ktx                                == 1.17.0      # extensions Kotlin d'Android
+androidx.appcompat:appcompat                          == 1.7.1       # choix de langue FR/EN et mode clair/sombre
+androidx.lifecycle:lifecycle-runtime-ktx              == 2.9.4       # cycle de vie, coroutines liées au cycle de vie
+androidx.lifecycle:lifecycle-runtime-compose          == 2.9.4       # collectAsStateWithLifecycle
+androidx.lifecycle:lifecycle-viewmodel-compose        == 2.9.4       # ViewModel dans Compose (MVVM)
+androidx.activity:activity-compose                    == 1.11.0      # setContent, sélecteur de photos, permissions
+androidx.compose:compose-bom                          == 2025.12.00  # nomenclature : fixe les versions Compose ci-dessous
+androidx.compose.ui:ui                                (BOM)          # interface Jetpack Compose
+androidx.compose.ui:ui-graphics                       (BOM)          # dessin (Canvas)
+androidx.compose.ui:ui-tooling-preview                (BOM)          # aperçus dans Android Studio
+androidx.compose.material3:material3                  (BOM)          # composants Material Design 3
+androidx.compose.material:material-icons-extended     == 1.7.8       # icônes Material
+androidx.navigation:navigation-compose                == 2.9.6       # navigation entre les écrans
+androidx.room:room-runtime                            == 2.8.4       # base de données SQLite (Room)
+androidx.room:room-ktx                                == 2.8.4       # Room avec coroutines et Flow
+androidx.room:room-compiler                (ksp)      == 2.8.4       # génère le code des DAO à la compilation
+androidx.work:work-runtime-ktx                        == 2.11.0      # rappels en arrière-plan (WorkManager)
+androidx.datastore:datastore-preferences              == 1.1.7       # préférences de l'utilisateur
+
+# ---------------------------------------------------------------------
+# 4. Bibliothèques de débogage (debugImplementation)
+# ---------------------------------------------------------------------
+androidx.compose.ui:ui-tooling                        (BOM)          # inspecteur de mise en page
+androidx.compose.ui:ui-test-manifest                  (BOM)          # nécessaire aux tests d'interface
+
+# ---------------------------------------------------------------------
+# 5. Bibliothèques de test
+# ---------------------------------------------------------------------
+junit:junit                                           == 4.13.2      # tests unitaires (testImplementation)
+org.jetbrains.kotlinx:kotlinx-coroutines-test         == 1.10.2      # tester les coroutines
+androidx.test.ext:junit                               == 1.3.0       # tests instrumentés (androidTestImplementation)
+androidx.test.espresso:espresso-core                  == 3.7.0       # tests instrumentés
+androidx.room:room-testing                            == 2.8.4       # base Room en mémoire pour les tests
+androidx.compose.ui:ui-test-junit4                    (BOM)          # tests d'interface Compose
+
+# ---------------------------------------------------------------------
+# 6. Serveur, compte ou mot de passe
+# ---------------------------------------------------------------------
+# Aucun. Planora fonctionne entièrement hors ligne : pas de serveur, pas de
+# base de données externe, pas de compte utilisateur, pas de clé d'API.
+# La base SQLite (planora.db) est créée automatiquement au premier lancement.

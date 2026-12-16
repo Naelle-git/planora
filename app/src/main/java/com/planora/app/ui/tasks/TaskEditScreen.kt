@@ -1,3 +1,8 @@
+/*
+ * Fichier : TaskEditScreen.kt
+ * Couche : présentation (écran Compose du formulaire de tâche).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.tasks
 
 import android.graphics.Bitmap
@@ -88,9 +93,12 @@ fun TaskEditScreen(
 ) {
     val form = viewModel.form
     val courses by viewModel.courses.collectAsStateWithLifecycle()
+    /** Vrai pendant l'affichage de la boîte de confirmation de suppression. */
     var confirmDelete by remember { mutableStateOf(false) }
 
+    // Ferme l'écran dès que l'enregistrement ou la suppression est terminé.
     LaunchedEffect(viewModel.isFinished) { if (viewModel.isFinished) onDone() }
+    // Fermer sans enregistrer efface une photo importée mais jamais enregistrée ; le bouton Retour d'Android fait pareil.
     val close = { viewModel.discard(); onDone() }
     BackHandler { close() }
 
@@ -116,6 +124,7 @@ fun TaskEditScreen(
             )
         }
     ) { padding ->
+        // Formulaire défilant ; imePadding laisse de la place au clavier.
         Column(
             Modifier
                 .padding(padding)
@@ -124,6 +133,7 @@ fun TaskEditScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            // Titre (obligatoire) avec compteur de caractères ou message d'erreur.
             OutlinedTextField(
                 value = form.title,
                 onValueChange = { v -> viewModel.update { it.copy(title = v.take(InputValidator.MAX_TITLE_LENGTH)) } },
@@ -134,6 +144,7 @@ fun TaskEditScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Type de tâche : boutons segmentés (Devoir, Examen, Projet, Autre).
             Text(stringResource(R.string.field_type), style = MaterialTheme.typography.labelLarge)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 TaskType.entries.forEachIndexed { index, type ->
@@ -153,6 +164,7 @@ fun TaskEditScreen(
                 onSelect = { id -> viewModel.update { it.copy(courseId = id) } }
             )
 
+            // Date et heure ; les libellés changent pour un examen (date de l'examen, heure de début).
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 DateField(
                     label = stringResource(if (form.type == TaskType.EXAM) R.string.field_exam_date else R.string.field_due_date),
@@ -168,6 +180,7 @@ fun TaskEditScreen(
                 )
             }
 
+            // Durée : seuls les chiffres sont acceptés (3 au maximum).
             OutlinedTextField(
                 value = form.durationText,
                 onValueChange = { v -> viewModel.update { it.copy(durationText = v.filter(Char::isDigit).take(3)) } },
@@ -200,6 +213,7 @@ fun TaskEditScreen(
                 }
             }
 
+            // Priorité : basse, moyenne ou haute.
             Text(stringResource(R.string.field_priority), style = MaterialTheme.typography.labelLarge)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 Priority.entries.forEachIndexed { index, priority ->
@@ -212,6 +226,7 @@ fun TaskEditScreen(
                 }
             }
 
+            // Description libre, limitée à 500 caractères.
             OutlinedTextField(
                 value = form.description,
                 onValueChange = { v -> viewModel.update { it.copy(description = v.take(InputValidator.MAX_TEXT_LENGTH)) } },
@@ -220,6 +235,7 @@ fun TaskEditScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Interrupteur du rappel.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.NotificationsActive, null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.size(12.dp))
@@ -241,12 +257,14 @@ fun TaskEditScreen(
                 onRemove = viewModel::removeImage
             )
 
+            // Enregistrer : la validation est faite dans le ViewModel.
             Button(onClick = viewModel::save, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.action_save))
             }
         }
     }
 
+    // Boîte de confirmation avant une suppression définitive.
     if (confirmDelete) {
         ConfirmDeleteDialog(
             title = stringResource(R.string.delete_task_title),
@@ -266,6 +284,7 @@ private fun CourseDropdown(
     selectedId: Long?,
     onSelect: (Long?) -> Unit
 ) {
+    /** Menu ouvert ou fermé. */
     var expanded by remember { mutableStateOf(false) }
     val noCourse = stringResource(R.string.field_no_course)
     val selectedName = courses.firstOrNull { it.first == selectedId }?.second ?: noCourse
@@ -302,6 +321,7 @@ private fun PhotoSection(
     onPick: () -> Unit,
     onRemove: () -> Unit
 ) {
+    // Trois états : import en cours, photo présente, ou aucune photo.
     when {
         isImporting -> Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)

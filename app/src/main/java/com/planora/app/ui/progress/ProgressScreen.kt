@@ -1,3 +1,8 @@
+/*
+ * Fichier : ProgressScreen.kt
+ * Couche : présentation (écran Compose « Progrès »).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.progress
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -57,6 +62,7 @@ fun ProgressScreen(viewModel: ProgressViewModel = viewModel(factory = AppViewMod
     val summary = state.summary
 
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_progress)) }) }) { padding ->
+        // Rien à montrer : aucune tâche et aucune séance d'étude cette semaine.
         if (summary == null || summary.totalTasks == 0 && summary.focusMinutesThisWeek == 0) {
             Column(Modifier.padding(padding).fillMaxSize(), verticalArrangement = Arrangement.Center) {
                 EmptyState(R.drawable.ill_empty_tasks, stringResource(R.string.progress_empty_title), stringResource(R.string.progress_empty_message))
@@ -83,15 +89,18 @@ fun ProgressScreen(viewModel: ProgressViewModel = viewModel(factory = AppViewMod
                 }
             }
 
+            // Trois chiffres clés : terminées cette semaine, en retard, série de jours d'étude.
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatTile(stringResource(R.string.stat_done_week), summary.completedThisWeek.toString(), PlanoraColors.current.success, Modifier.weight(1f))
                 StatTile(stringResource(R.string.stat_overdue), summary.overdueTasks.toString(), PlanoraColors.current.exam, Modifier.weight(1f))
                 StatTile(stringResource(R.string.stat_streak), summary.focusStreakDays.toString(), PlanoraColors.current.work, Modifier.weight(1f))
             }
 
+            // Histogramme des minutes d'étude de la semaine.
             SectionHeader(stringResource(R.string.progress_focus_chart, formatDuration(summary.focusMinutesThisWeek)))
             PlanoraCard { FocusBarChart(summary.focusMinutesByDay, Modifier.padding(16.dp)) }
 
+            // Progression par cours (barre colorée à la couleur du cours).
             if (state.courses.isNotEmpty()) {
                 SectionHeader(stringResource(R.string.progress_by_course))
                 PlanoraCard {
@@ -132,6 +141,7 @@ private fun CompletionRing(rate: Float) {
     }
 }
 
+/** Petite tuile qui affiche un chiffre clé en grand et son libellé dessous. */
 @Composable
 private fun StatTile(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
     PlanoraCard(modifier = modifier) {
@@ -145,17 +155,21 @@ private fun StatTile(label: String, value: String, color: Color, modifier: Modif
 /** Histogramme des minutes d'étude par jour (lundi → dimanche), dessiné avec Canvas. */
 @Composable
 private fun FocusBarChart(minutesByDay: List<Int>, modifier: Modifier = Modifier) {
+    // Hauteur maximale = jour le plus chargé (au moins 30 min, pour que de petites barres restent lisibles).
     val max = (minutesByDay.maxOrNull() ?: 0).coerceAtLeast(30)
     val track = MaterialTheme.colorScheme.surfaceVariant
     val barColor = MaterialTheme.colorScheme.primary
+    // Description lue par TalkBack (accessibilité), puisqu'un dessin Canvas n'a pas de texte.
     val description = minutesByDay.mapIndexed { i, m -> "${DayOfWeek.of(i + 1)}: $m" }.joinToString()
     Column(modifier) {
         Canvas(Modifier.fillMaxWidth().height(140.dp).semantics { contentDescription = description }) {
+            // Chaque jour occupe 1/7 de la largeur ; la barre en occupe la moitié, centrée.
             val slot = size.width / 7
             val barWidth = slot * 0.5f
             minutesByDay.forEachIndexed { i, minutes ->
                 val x = slot * i + (slot - barWidth) / 2
                 drawRoundRect(track, Offset(x, 0f), Size(barWidth, size.height), CornerRadius(8f, 8f))
+                // Hauteur de la barre proportionnelle aux minutes.
                 val h = size.height * minutes / max
                 if (h > 0) drawRoundRect(barColor, Offset(x, size.height - h), Size(barWidth, h), CornerRadius(8f, 8f))
             }

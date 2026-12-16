@@ -1,3 +1,8 @@
+/*
+ * Fichier : Formatters.kt
+ * Couche : présentation (mise en forme des dates, heures, durées et libellés selon la langue).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.components
 
 import androidx.compose.material.icons.Icons
@@ -42,6 +47,7 @@ import java.util.Locale
 @ReadOnlyComposable
 fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 
+/** Heure courte selon la langue : « 14 h 30 » en français, « 2:30 PM » en anglais. */
 @Composable
 @ReadOnlyComposable
 fun formatTime(time: LocalTime): String =
@@ -70,6 +76,7 @@ fun formatShortDate(date: LocalDate): String {
     return date.format(DateTimeFormatter.ofPattern(pattern, currentLocale()))
 }
 
+/** Nom du jour dans la langue affichée, avec une majuscule (ex. « Lundi », « Mon »). */
 @Composable
 @ReadOnlyComposable
 fun dayName(day: DayOfWeek, style: TextStyle = TextStyle.FULL): String =
@@ -100,6 +107,7 @@ fun relativeDue(due: LocalDate, today: LocalDate): String {
     }
 }
 
+/** Libellé traduit d'une priorité (Basse, Moyenne, Haute). */
 @Composable
 fun Priority.label(): String = stringResource(
     when (this) {
@@ -117,6 +125,7 @@ fun Priority.color(): Color = when (this) {
     Priority.HIGH -> PlanoraColors.current.exam
 }
 
+/** Libellé traduit d'un type de tâche (Devoir, Examen, Projet, Autre). */
 @Composable
 fun TaskType.label(): String = stringResource(
     when (this) {
@@ -127,6 +136,7 @@ fun TaskType.label(): String = stringResource(
     }
 )
 
+/** Icône Material associée à un type de tâche. */
 fun TaskType.icon(): ImageVector = when (this) {
     TaskType.HOMEWORK -> Icons.AutoMirrored.Outlined.Assignment
     TaskType.EXAM -> Icons.Outlined.Quiz
@@ -134,6 +144,7 @@ fun TaskType.icon(): ImageVector = when (this) {
     TaskType.OTHER -> Icons.AutoMirrored.Outlined.MenuBook
 }
 
+/** Libellé traduit d'un type d'événement du planning (Cours, Travail, Examen, Remise). */
 @Composable
 fun EventKind.label(): String = stringResource(
     when (this) {
@@ -144,6 +155,7 @@ fun EventKind.label(): String = stringResource(
     }
 )
 
+/** Icône Material associée à un type d'événement. */
 fun EventKind.icon(): ImageVector = when (this) {
     EventKind.COURSE -> Icons.Outlined.School
     EventKind.WORK -> Icons.Outlined.Work

@@ -1,3 +1,8 @@
+/*
+ * Fichier : NotificationHelper.kt
+ * Couche : services Android (notifications).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.reminders
 
 import android.Manifest
@@ -19,6 +24,7 @@ import com.planora.app.R
  * Depuis Android 8, chaque notification doit appartenir à un canal que l'utilisateur peut régler.
  */
 object NotificationHelper {
+    /** Identifiant du canal « Rappels » visible dans les réglages Android de l'application. */
     const val CHANNEL_REMINDERS = "planora_reminders"
 
     /** Crée le canal des rappels (sans effet s'il existe déjà). Appelé au démarrage de l'application. */
@@ -43,6 +49,7 @@ object NotificationHelper {
      */
     fun showReminder(context: Context, id: Int, title: String, text: String) {
         if (!canNotify(context)) return
+        // Intention qui rouvre l'écran principal ; CLEAR_TOP évite d'empiler plusieurs copies de l'activité.
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -50,6 +57,7 @@ object NotificationHelper {
         val pendingIntent = PendingIntent.getActivity(
             context, id, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        // Construction de la notification : petite icône, titre, texte long dépliable, priorité haute.
         val notification = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)

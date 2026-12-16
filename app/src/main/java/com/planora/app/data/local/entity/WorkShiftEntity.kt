@@ -1,3 +1,8 @@
+/*
+ * Fichier : WorkShiftEntity.kt
+ * Couche : données (entité Room = une ligne de la table « work_shifts »).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.data.local.entity
 
 import androidx.room.Entity
@@ -38,6 +43,7 @@ data class WorkShiftEntity(
      */
     fun occursOn(day: LocalDate): Boolean =
         if (repeatsWeekly) {
+            // Pas avant la première date, et même jour de la semaine.
             !day.isBefore(date) && day.dayOfWeek == date.dayOfWeek
         } else {
             day == date

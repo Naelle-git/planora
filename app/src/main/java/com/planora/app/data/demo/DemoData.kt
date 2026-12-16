@@ -1,3 +1,8 @@
+/*
+ * Fichier : DemoData.kt
+ * Couche : données (jeu d'essai pour la démonstration).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.data.demo
 
 import com.planora.app.data.local.entity.CourseEntity
@@ -22,15 +27,22 @@ import java.time.LocalTime
  */
 object DemoData {
 
+    /**
+     * Remplit la base avec l'horaire d'exemple, relatif à la semaine de [today].
+     * Les id des cours retournés par saveCourse servent à rattacher les tâches à leur cours.
+     */
     suspend fun load(
         scheduleRepository: ScheduleRepository,
         taskRepository: TaskRepository,
         today: LocalDate = LocalDate.now()
     ) {
+        // Lundi de la semaine courante : toutes les dates de l'exemple en découlent.
         val monday = WeeklyPlanner.weekStart(today)
+        // Fonctions locales raccourcies : day(MARDI) donne la date du mardi de cette semaine, t(9) donne 9 h 00.
         fun day(d: DayOfWeek) = monday.plusDays((d.value - 1).toLong())
         fun t(h: Int, m: Int = 0) = LocalTime.of(h, m)
 
+        // Cours de l'exemple (un cours donné deux fois par semaine = deux entrées).
         val mobile = scheduleRepository.saveCourse(
             CourseEntity(name = "Programmation mobile", code = "420-DA4", teacher = "M. Tremblay",
                 room = "B-204", colorArgb = 0xFF4B3FD1, dayOfWeek = DayOfWeek.MONDAY,
@@ -71,6 +83,7 @@ object DemoData {
                 date = day(DayOfWeek.SATURDAY), startTime = t(9), endTime = t(17), repeatsWeekly = true)
         )
 
+        // Tâches de l'exemple : un devoir urgent, deux examens, un projet, une lecture et un devoir déjà terminé.
         val tasks = listOf(
             TaskEntity(title = "TP3 : écran de connexion Compose", type = TaskType.HOMEWORK,
                 priority = Priority.HIGH, courseId = mobile, dueDate = today.plusDays(1), dueTime = t(23, 59),
@@ -90,6 +103,7 @@ object DemoData {
                 dueTime = t(23, 59), durationMinutes = 90, isCompleted = true,
                 completedAtMillis = System.currentTimeMillis())
         )
+        // saveTask planifie aussi le rappel de chaque tâche.
         tasks.forEach { taskRepository.saveTask(it) }
     }
 }

@@ -1,3 +1,8 @@
+/*
+ * Fichier : PlanningScreen.kt
+ * Couche : présentation (écran Compose « Planning » hebdomadaire).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.planning
 
 import androidx.compose.foundation.background
@@ -96,9 +101,11 @@ fun PlanningScreen(
     viewModel: PlanningViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    /** Menu du bouton + ouvert ou fermé ; remember conserve la valeur entre deux recompositions. */
     var addMenuOpen by remember { mutableStateOf(false) }
 
     Scaffold(
+        // Barre du haut : retour à aujourd'hui et accès à « Mon horaire ».
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.nav_planning)) },
@@ -112,6 +119,7 @@ fun PlanningScreen(
                 }
             )
         },
+        // Bouton + avec un menu : ajouter une tâche, un quart ou un cours (au jour sélectionné).
         floatingActionButton = {
             Box {
                 FloatingActionButton(onClick = { addMenuOpen = true }) {
@@ -138,6 +146,7 @@ fun PlanningScreen(
         }
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
+            // En-tête de semaine : flèches pour changer de semaine, total d'heures et nombre de conflits.
             WeekHeader(
                 weekStart = state.weekStart,
                 busyMinutes = state.weekBusyMinutes,
@@ -145,6 +154,7 @@ fun PlanningScreen(
                 onPrevious = viewModel::previousWeek,
                 onNext = viewModel::nextWeek
             )
+            // Rangée des 7 jours ; toucher un jour le sélectionne.
             DayStrip(state.days, state.selectedDay, state.today, viewModel::selectDay)
             Text(
                 formatLongDate(state.selectedDay),
@@ -158,6 +168,7 @@ fun PlanningScreen(
                     message = stringResource(R.string.planning_empty_message)
                 )
             } else {
+                // Toucher un bloc ouvre l'écran de modification qui correspond à son type.
                 val onOpenEvent: (ScheduleEvent) -> Unit = { event ->
                     when (event.kind) {
                         EventKind.COURSE -> onOpenCourse(event.refId)
@@ -178,6 +189,7 @@ fun PlanningScreen(
                         deadlines.forEach { EventRow(it, inConflict = false, onClick = { onOpenEvent(it) }) }
                     }
 
+                    // Examens en conflit critique : leur bloc reçoit une bordure rouge dans la grille.
                     if (state.events.any { it.occupiesTime }) {
                         val critical = state.conflicts.filter { it.severity == ConflictSeverity.CRITICAL }
                             .flatMap { listOf(it.first, it.second) }.filter { it.kind == EventKind.EXAM }.toSet()
@@ -199,6 +211,7 @@ private fun ConflictsCard(conflicts: List<Conflict>, modifier: Modifier = Modifi
     val sorted = conflicts.sortedBy { if (it.severity == ConflictSeverity.CRITICAL) 0 else 1 }
     PlanoraCard(modifier = modifier, containerColor = colors.conflictContainer) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Une ligne par conflit : étiquette EXAMEN pour un conflit critique, icône d'avertissement sinon.
             sorted.forEachIndexed { i, conflict ->
                 val critical = conflict.severity == ConflictSeverity.CRITICAL
                 val text = stringResource(
@@ -254,9 +267,11 @@ private fun DayGrid(
     val labelWidth = 60.dp
     val placed = DayLayout.layout(events)
     val firstMinute = hours.first * 60
+    /** Position verticale d'une heure dans la grille (en dp), à partir de la première heure affichée. */
     fun y(time: java.time.LocalTime) = hourHeight * ((TimeMath.minutesOfDay(time) - firstMinute) / 60f)
 
     BoxWithConstraints(Modifier.fillMaxWidth().height(hourHeight * (hours.last - hours.first) + 12.dp)) {
+        // Largeur disponible pour les blocs, à droite de la colonne des heures.
         val gridWidth = maxWidth - labelWidth
         // Lignes des heures
         hours.forEach { h ->
@@ -272,7 +287,9 @@ private fun DayGrid(
             }
         }
         // Périodes en conflit, teintées (les périodes qui se touchent sont fusionnées en une seule bande).
+        // Fusion des intervalles : les bandes rouges qui se touchent ou se recouvrent ne forment qu'une bande.
         val bands = conflicts
+            // (début commun, fin commune) de chaque conflit, triés par début, puis fusionnés avec fold.
             .map { maxOf(it.first.start, it.second.start) to minOf(it.first.end, it.second.end) }
             .sortedBy { it.first }
             .fold(mutableListOf<Pair<java.time.LocalTime, java.time.LocalTime>>()) { acc, band ->
@@ -293,10 +310,13 @@ private fun DayGrid(
         // Blocs
         placed.forEachIndexed { i, p ->
             val e = p.event
+            // Couleur du bloc : couleur du cours, sinon couleur du type (travail, examen...).
             val color = e.displayColor()
+            // Largeur d'une colonne = largeur de la grille divisée par le nombre de colonnes de la grappe.
             val colWidth = gridWidth / p.columnCount
             Column(
                 Modifier
+                    // Position calculée par DayLayout (colonne) et par l'heure de début (y).
                     .offset(x = labelWidth + colWidth * p.column + 2.dp, y = y(e.start) + 8.dp)
                     .size(colWidth - 4.dp, (y(e.end) - y(e.start) - 4.dp).coerceAtLeast(24.dp))
                     .riseIn(i + 1)
@@ -345,6 +365,7 @@ private fun WeekHeader(
                 stringResource(R.string.planning_week_of, formatShortDate(weekStart), formatShortDate(weekStart.plusDays(6))),
                 style = MaterialTheme.typography.titleSmall
             )
+            // Résumé : heures occupées, plus le nombre de conflits s'il y en a.
             val summary = buildString {
                 append(stringResource(R.string.planning_busy, formatDuration(busyMinutes)))
                 if (conflictCount > 0) append(" · ").append(stringResource(R.string.planning_conflicts, conflictCount))
@@ -374,6 +395,7 @@ private fun DayStrip(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         days.forEach { day ->
+            // Jour sélectionné = fond plein ; aujourd'hui (non sélectionné) = simple contour.
             val isSelected = day.date == selected
             val isToday = day.date == today
             Column(
@@ -394,6 +416,7 @@ private fun DayStrip(
                 Text(dayName(day.date.dayOfWeek, TextStyle.SHORT), style = MaterialTheme.typography.labelSmall, color = textColor)
                 Text(day.date.dayOfMonth.toString(), style = MaterialTheme.typography.titleLarge, color = textColor)
                 Spacer(Modifier.height(4.dp))
+                // Couleur du point : rouge (conflit) a priorité sur orange (surcharge), puis couleur normale.
                 val dotColor = when {
                     day.hasConflict -> PlanoraColors.current.conflict
                     day.isOverloaded -> PlanoraColors.current.work

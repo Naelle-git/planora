@@ -1,3 +1,8 @@
+/*
+ * Fichier : PlanningViewModel.kt
+ * Couche : présentation (ViewModel du planning hebdomadaire).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.planning
 
 import androidx.lifecycle.ViewModel
@@ -30,6 +35,16 @@ data class DaySummary(
     val isOverloaded: Boolean
 )
 
+/**
+ * État de l'écran Planning.
+ * @property weekStart lundi de la semaine affichée
+ * @property selectedDay jour sélectionné dans la rangée des 7 jours
+ * @property days résumé de chacun des 7 jours
+ * @property events événements du jour sélectionné
+ * @property conflicts conflits du jour sélectionné
+ * @property weekBusyMinutes total des minutes occupées dans la semaine
+ * @property weekConflictCount nombre de conflits dans la semaine
+ */
 data class PlanningUiState(
     val weekStart: LocalDate = WeeklyPlanner.weekStart(LocalDate.now()),
     val selectedDay: LocalDate = LocalDate.now(),
@@ -59,8 +74,10 @@ class PlanningViewModel(
     settingsRepository: SettingsRepository
 ) : ViewModel() {
 
+    /** Jour sélectionné ; changer de semaine revient à déplacer ce jour de 7 jours. */
     private val selectedDay = MutableStateFlow(LocalDate.now())
 
+    /** Les quatre flux de données réunis en un seul objet [Snapshot]. */
     private val snapshot = combine(
         scheduleRepository.courses,
         scheduleRepository.shifts,
@@ -69,6 +86,7 @@ class PlanningViewModel(
         ::Snapshot
     )
 
+    /** État de l'écran : recalculé quand les données OU le jour sélectionné changent. */
     val uiState: StateFlow<PlanningUiState> = combine(snapshot, selectedDay) { data, day ->
         val monday = WeeklyPlanner.weekStart(day)
         val week = WeeklyPlanner.eventsForWeek(monday, data.courses, data.shifts, data.tasks)
@@ -94,8 +112,12 @@ class PlanningViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlanningUiState())
 
+    /** Sélectionne le jour [day]. */
     fun selectDay(day: LocalDate) = selectedDay.update { day }
+    /** Recule d'une semaine. */
     fun previousWeek() = selectedDay.update { it.minusWeeks(1) }
+    /** Avance d'une semaine. */
     fun nextWeek() = selectedDay.update { it.plusWeeks(1) }
+    /** Revient à la semaine et au jour actuels. */
     fun goToToday() = selectedDay.update { LocalDate.now() }
 }

@@ -1,3 +1,8 @@
+/*
+ * Fichier : DashboardViewModel.kt
+ * Couche : présentation (ViewModel de l'écran Accueil, patron MVVM).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.dashboard
 
 import androidx.lifecycle.ViewModel
@@ -25,7 +30,18 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-/** Tout ce que le tableau de bord affiche. */
+/**
+ * Tout ce que le tableau de bord affiche.
+ * @property isLoading vrai tant que les premières données ne sont pas arrivées
+ * @property todayEvents événements d'aujourd'hui, triés par heure
+ * @property weekConflicts conflits d'aujourd'hui et des jours restants de la semaine
+ * @property overloadedDays journées restantes qui dépassent la limite d'heures
+ * @property nextTask tâche conseillée par l'algorithme de priorité
+ * @property upcomingTasks 4 prochaines échéances
+ * @property coursesById cours par id, pour afficher le nom du cours d'une tâche
+ * @property progress résumé de la progression de la semaine
+ * @property hasNoData vrai si l'application est vide (affiche l'accueil du premier lancement)
+ */
 data class DashboardUiState(
     val isLoading: Boolean = true,
     val today: LocalDate = LocalDate.now(),
@@ -53,8 +69,10 @@ class DashboardViewModel(
     private val soundPlayer: SoundPlayer
 ) : ViewModel() {
 
+    /** Copie locale du réglage « sons activés », mise à jour à chaque émission des préférences. */
     private var soundEnabled = true
 
+    /** État de l'écran, recalculé à chaque modification de la base ou des préférences. */
     val uiState: StateFlow<DashboardUiState> = combine(
         scheduleRepository.courses,
         scheduleRepository.shifts,
@@ -63,6 +81,7 @@ class DashboardViewModel(
         settingsRepository.settings
     ) { courses, shifts, tasks, sessions, settings ->
         soundEnabled = settings.soundEnabled
+        // Les algorithmes du domaine sont appelés ici : planning, conflits, surcharge, priorité, progression.
         val today = LocalDate.now()
         val week = WeeklyPlanner.eventsForWeek(WeeklyPlanner.weekStart(today), courses, shifts, tasks)
         DashboardUiState(
@@ -81,6 +100,7 @@ class DashboardViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
 
+    /** Coche ou décoche [task] ; joue le petit son de réussite si les sons sont activés. */
     fun setCompleted(task: TaskEntity, completed: Boolean) {
         viewModelScope.launch {
             taskRepository.setCompleted(task, completed)

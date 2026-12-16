@@ -1,3 +1,8 @@
+/*
+ * Fichier : ScheduleScreen.kt
+ * Couche : présentation (écran Compose « Mon horaire »).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.schedule
 
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +64,7 @@ fun ScheduleScreen(
 ) {
     val courses by viewModel.courses.collectAsStateWithLifecycle()
     val shifts by viewModel.shifts.collectAsStateWithLifecycle()
+    // Onglet actif (0 = cours, 1 = travail) ; rememberSaveable le conserve après une rotation de l'écran.
     var tab by rememberSaveable { mutableIntStateOf(0) }
 
     Scaffold(
@@ -69,6 +75,7 @@ fun ScheduleScreen(
             )
         },
         floatingActionButton = {
+            // Le bouton + ajoute un cours ou un quart selon l'onglet affiché.
             FloatingActionButton(onClick = if (tab == 0) onAddCourse else onAddShift) {
                 Icon(Icons.Filled.Add, stringResource(if (tab == 0) R.string.action_add_course else R.string.action_add_shift))
             }
@@ -80,6 +87,7 @@ fun ScheduleScreen(
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.tab_work, shifts.size)) })
             }
             val listPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp)
+            // Onglet 1 : liste des cours (pastille de couleur, jour, heures, local, code).
             if (tab == 0) {
                 if (courses.isEmpty()) {
                     EmptyState(R.drawable.ill_empty_week, stringResource(R.string.courses_empty_title),
@@ -106,6 +114,7 @@ fun ScheduleScreen(
                         }
                     }
                 }
+            // Onglet 2 : liste des quarts de travail (ponctuels ou hebdomadaires).
             } else {
                 if (shifts.isEmpty()) {
                     EmptyState(R.drawable.ill_empty_week, stringResource(R.string.shifts_empty_title),

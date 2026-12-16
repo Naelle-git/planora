@@ -1,3 +1,8 @@
+/*
+ * Fichier : Type.kt
+ * Couche : présentation (typographie du thème).
+ * Auteure : Naelle Mbapte, projet final Planora (420-DA4-AS).
+ */
 package com.planora.app.ui.theme
 
 import androidx.compose.material3.Typography
@@ -18,6 +23,7 @@ import com.planora.app.R
  * Licence : SIL Open Font License 1.1 (utilisation libre, y compris dans une application).
  */
 
+/** Crée une police à partir d'un fichier variable, réglée à la graisse [weight]. */
 @OptIn(ExperimentalTextApi::class)
 private fun variable(res: Int, weight: FontWeight) =
     Font(res, weight = weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
@@ -37,9 +43,12 @@ val Inter = FontFamily(
     variable(R.font.inter, FontWeight.Bold)
 )
 
+/** Échelle typographique Material 3 par défaut, dont on ne change que la police et la graisse. */
 private val base = Typography()
 
+/** Applique Space Grotesk (titres) avec la graisse demandée. */
 private fun TextStyle.title(weight: FontWeight = FontWeight.Bold) = copy(fontFamily = SpaceGrotesk, fontWeight = weight)
+/** Applique Inter (texte courant) ; garde la graisse d'origine si aucune n'est donnée. */
 private fun TextStyle.body(weight: FontWeight? = null) = copy(fontFamily = Inter, fontWeight = weight ?: fontWeight)
 
 /** Échelle typographique : Material 3, avec Space Grotesk pour les grands titres et Inter partout ailleurs. */
