@@ -1,0 +1,7 @@
+# Skills d'animation (copies de dépôts publics)
+
+| Skill | Source | Commit | Licence |
+| --- | --- | --- | --- |
+| `hyperframes`, `hyperframes-cli`, `hyperframes-registry` | heygen-com/hyperframes | `ffe5b057` | Apache-2.0 |
+| `css-animations` | heygen-com/hyperframes (retirée en amont, prise dans l'historique) | parent de `211e0adb` | Apache-2.0 |
+| `flutter-animating-apps` | flutter/skills (retirée en amont, prise dans l'historique) | parent de `130378c2` | BSD-3-Clause |
